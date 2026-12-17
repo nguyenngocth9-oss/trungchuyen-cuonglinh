@@ -1,0 +1,20 @@
+GO HAI TIEN V7.14.3 - SUPERVISOR TRIPS READ FIX
+
+What changed:
+- Adds an explicit SELECT-only RLS policy for supervisor on public.trips.
+- Adds SELECT-only access to public.status_history for the History tab.
+- Preserves dispatcher/driver policies and does not add supervisor write permissions.
+- Supervisor app query reads trips without embedding driver profiles, avoiding profile RLS hiding embedded driver records.
+- Shows a visible data-loading error on the supervisor screen if the trips query fails.
+
+Deployment:
+1. Back up the currently deployed V7.14.2 files and database.
+2. Run V7.14.3_SUPERVISOR_TRIPS_READ_FIX.sql in Supabase SQL Editor.
+3. Deploy all app files from this folder to Netlify, preserving config.js and existing environment settings.
+4. Sign out and sign back in as the supervisor.
+5. Choose a date that has existing rows in public.trips.trip_date.
+
+Important:
+- The supervisor role remains read-only. The SQL adds SELECT policies only.
+- This patch does not invent or migrate trip/customer data. It reads the existing public.trips rows.
+- If the screen is still empty after this patch, verify that the selected date matches trip_date values and inspect the browser console/network response.

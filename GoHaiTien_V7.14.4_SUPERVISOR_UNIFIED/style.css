@@ -1,0 +1,2098 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f6f8;color:#17202a}button,input,select,textarea{font:inherit}button{cursor:pointer}.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#0f766e,#0f172a)}.box{width:min(420px,100%);background:#fff;padding:28px;border-radius:20px;box-shadow:0 20px 60px #0004}.logo{font-size:36px}.field{display:grid;gap:6px;margin:14px 0}.field input,.field select{padding:12px;border:1px solid #d7dde5;border-radius:10px}.btn{padding:11px 14px;border:0;border-radius:10px;font-weight:800}.primary{background:#0f766e;color:#fff}.ghost{background:#eaf3f1;color:#0f766e}.danger{background:#fee2e2;color:#991b1b}.layout{min-height:100vh;display:grid;grid-template-columns:230px 1fr}.side{background:#0f172a;color:#fff;padding:18px}.brand{font-weight:900;font-size:18px;margin-bottom:18px}.side button{display:block;width:100%;text-align:left;background:transparent;color:#cbd5e1;border:0;padding:12px;border-radius:9px}.side button:hover{background:#1e293b;color:#fff}.main{padding:22px;max-width:1200px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:#fff;border:1px solid #e4e9ef;border-radius:15px;padding:16px;margin-bottom:15px}.n{font-size:26px;font-weight:900}.trip{border:1px solid #e2e8f0;border-radius:13px;padding:14px;margin:10px 0}.head{display:flex;justify-content:space-between}.route{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.route div{background:#f8fafc;padding:10px;border-radius:9px}.badge{padding:5px 8px;border-radius:999px;font-size:12px;font-weight:900;background:#e2e8f0}.wait{background:#fef3c7;color:#92400e}.assigned{background:#dbeafe;color:#1d4ed8}.received{background:#e0e7ff;color:#4338ca}.arrived{background:#f3e8ff;color:#7e22ce}.picked{background:#dcfce7;color:#166534}.done{background:#d1fae5;color:#065f46}.cancel{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.muted{color:#64748b}.demo{background:#f8fafc;padding:10px;border-radius:10px;margin-top:14px;font-size:13px;line-height:1.6}@media(max-width:800px){.layout{grid-template-columns:1fr}.side{display:flex;gap:5px;overflow:auto;padding:8px}.brand{white-space:nowrap;margin:8px}.side button{white-space:nowrap}.cards{grid-template-columns:repeat(2,1fr)}.main{padding:12px}.route{grid-template-columns:1fr}}
+/* V7.2.3 - Quick driver assignment */
+.assign-overlay{
+  position:fixed;
+  inset:0;
+  background:#0f172a99;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  z-index:1000;
+}
+.assign-modal{
+  width:min(560px,100%);
+  background:#fff;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 25px 80px #0005;
+}
+.assign-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:16px;
+}
+.assign-head h3{margin:0 0 5px}
+.modal-close{
+  border:0;
+  background:#f1f5f9;
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  font-size:24px;
+  line-height:1;
+  color:#334155;
+}
+.assign-route{
+  display:grid;
+  gap:8px;
+  background:#f8fafc;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:15px;
+  font-size:14px;
+}
+.driver-select{
+  width:100%;
+  padding:13px;
+  border:1px solid #d7dde5;
+  border-radius:10px;
+  background:#fff;
+}
+.assign-info{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:10px;
+}
+.assign-info span{
+  background:#f1f5f9;
+  border-radius:999px;
+  padding:6px 9px;
+  font-size:12px;
+  font-weight:700;
+}
+.assign-actions{
+  justify-content:flex-end;
+  border-top:1px solid #eef2f7;
+  padding-top:15px;
+  margin-top:16px;
+}
+@media(max-width:600px){
+  .assign-overlay{padding:10px}
+  .assign-modal{padding:16px;border-radius:15px}
+  .assign-actions{display:grid;grid-template-columns:1fr 1fr}
+  .assign-actions .btn{width:100%}
+}
+
+/* V7.2.10 - Danh sách Chờ phân công gọn, tối đa 2 dòng thông tin */
+.waiting-list-card{margin-top:12px}
+.waiting-list-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:10px;
+}
+.waiting-list-head h3{margin:0 0 3px}
+.waiting-search{width:min(470px,100%)}
+.waiting-search input{
+  width:100%;
+  height:40px;
+  padding:8px 12px;
+  border:1px solid #d7dde5;
+  border-radius:10px;
+  outline:none;
+  background:#fff;
+}
+.waiting-search input:focus{
+  border-color:#0f766e;
+  box-shadow:0 0 0 3px #0f766e18;
+}
+.compact-trip{
+  padding:7px 0;
+  border-bottom:1px solid #edf1f5;
+}
+.compact-trip:last-child{border-bottom:0}
+.compact-main{
+  display:grid;
+  grid-template-columns:minmax(150px,1.1fr) 95px minmax(250px,2fr) 125px auto;
+  align-items:center;
+  gap:10px;
+  min-height:46px;
+}
+.compact-person b,
+.compact-person span,
+.compact-time b,
+.compact-time span{
+  display:block;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.compact-person b{font-size:14px}
+.compact-person span{font-size:11px;color:#667085}
+.compact-time b{font-size:14px}
+.compact-time span{font-size:11px;color:#667085}
+.compact-route{
+  display:flex;
+  gap:8px;
+  min-width:0;
+  font-size:12px;
+}
+.compact-route span{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.compact-status{white-space:nowrap}
+.compact-status .badge{font-size:10px;padding:5px 7px}
+.compact-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:5px;
+  white-space:nowrap;
+}
+.compact-btn{
+  min-height:32px;
+  padding:6px 8px;
+  font-size:11px;
+}
+.empty-waiting{text-align:center;padding:16px 8px}
+@media(max-width:1050px){
+  .compact-main{grid-template-columns:minmax(145px,1fr) 85px minmax(190px,1.4fr) auto}
+  .compact-status{display:none}
+}
+@media(max-width:760px){
+  .waiting-list-head{align-items:stretch;flex-direction:column}
+  .waiting-search{width:100%}
+  .compact-main{
+    grid-template-columns:62px minmax(0,1fr) auto;
+    grid-template-rows:24px 22px;
+    gap:2px 8px;
+  }
+  .compact-time{grid-row:1/3}
+  .compact-route{grid-column:2/4;grid-row:2}
+  .compact-actions{grid-column:3;grid-row:1}
+}
+@media(max-width:520px){
+  .compact-person b{font-size:13px}
+  .compact-route{font-size:11px}
+  .compact-btn{padding:5px 6px;font-size:10px}
+}
+
+/* V7.2.11 - Dashboard filter cards + unified search */
+.dashboard-cards .stat-card{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.dashboard-cards .stat-card:hover{transform:translateY(-1px);box-shadow:0 5px 18px #0000000d}.dashboard-cards .stat-card.selected{border-color:#0f766e;box-shadow:0 0 0 1px #0f766e inset}
+.waiting-search{position:relative}.dashboard-search-clear{position:absolute;right:7px;top:5px;width:30px;height:30px;border:0;border-radius:50%;background:#f1f5f9;color:#64748b;cursor:pointer}.driver-inline{display:block;margin-top:3px;color:#64748b;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.compact-status{min-width:0}.compact-status .badge{max-width:120px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:middle}
+@media(max-width:1050px){.driver-inline{display:none}}
+
+/* V7.2.13 - 4 ô thống kê cố định khi cuộn trang */
+.dashboard-cards{
+  position:sticky;
+  top:0;
+  z-index:50;
+  padding:8px 0 10px;
+  background:#f4f6f8;
+}
+.dashboard-cards .stat-card{
+  margin-bottom:0;
+}
+@media(max-width:800px){
+  .dashboard-cards{top:0;padding-top:6px}
+}
+
+/* V7.2.14 - Điểm đón/trả nổi bật, tên khách nhỏ ở dưới */
+.compact-trip{padding:8px 0 7px;border-bottom:1px solid #e7edf2}
+.compact-trip:last-child{border-bottom:0}
+.compact-route-row{
+  display:grid;
+  grid-template-columns:72px minmax(0,1fr) 78px;
+  align-items:center;
+  gap:9px;
+  min-height:27px;
+}
+.route-label{font-size:11px;font-weight:900;letter-spacing:.2px}
+.pickup-label{color:#b42318}
+.dropoff-label{color:#175cd3}
+.route-value{
+  min-width:0;font-size:14px;font-weight:800;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.passenger-count{text-align:right;font-size:13px;font-weight:900;white-space:nowrap}
+.compact-route-row .compact-time{
+  text-align:right;font-size:13px;font-weight:900;white-space:nowrap
+}
+.compact-route-row .compact-time small{
+  display:block;font-size:10px;color:#667085;font-weight:500
+}
+.compact-bottom-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;gap:8px;min-height:25px;padding-left:72px
+}
+.compact-person{
+  min-width:0;color:#8a94a6;font-size:11px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
+}
+.compact-person b{color:#667085;font-size:11px;font-weight:700}
+.compact-status{white-space:nowrap}
+.compact-status .badge{font-size:9px;padding:4px 6px}
+.compact-actions{display:flex;justify-content:flex-end;gap:5px;white-space:nowrap}
+.compact-btn{min-height:29px;padding:5px 7px;font-size:10px}
+@media(max-width:760px){
+  .compact-route-row{grid-template-columns:58px minmax(0,1fr) 62px;gap:7px}
+  .route-value{font-size:13px}
+  .passenger-count{font-size:12px}
+  .compact-bottom-row{padding-left:58px;grid-template-columns:minmax(0,1fr) auto}
+  .compact-status{display:none}
+  .compact-actions{grid-column:2}
+}
+@media(max-width:480px){
+  .compact-route-row{grid-template-columns:52px minmax(0,1fr) 55px}
+  .compact-bottom-row{padding-left:52px}
+  .route-label{font-size:10px}
+  .route-value{font-size:12px}
+  .compact-person,.compact-person b{font-size:10px}
+  .compact-btn{padding:4px 6px;font-size:9px}
+}
+
+/* V7.2.15 - Nhóm danh sách chờ theo ngày và từng chuyến */
+.trip-day-group{margin:0 0 14px;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;background:#fff}
+.trip-group-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;background:#f8fafc;border-bottom:1px solid #e5e7eb}
+.trip-group-date{font-weight:800;font-size:15px}
+.trip-group-route{margin-top:3px;font-size:13px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trip-group-total{font-weight:800;white-space:nowrap;font-size:15px}
+.trip-group-list{padding:0 8px}
+.trip-group-list .compact-trip{border:0;border-bottom:1px solid #eef2f7;border-radius:0;margin:0;padding:9px 6px}
+.trip-group-list .compact-trip:last-child{border-bottom:0}
+@media(max-width:700px){
+  .trip-group-head{align-items:flex-start;padding:10px}
+  .trip-group-route{white-space:normal}
+  .trip-group-total{font-size:14px}
+}
+
+/* V7.2.16 - quản lý chuyến và làm nổi bật chuyến sắp chạy */
+.trip-day-group{transition:opacity .2s,transform .2s;margin-bottom:14px}
+.trip-day-group.trip-dim{opacity:.42;filter:saturate(.55)}
+.trip-day-group.trip-current{opacity:1;filter:none;transform:scale(1.005)}
+.trip-day-group.trip-past{opacity:.28}
+.trip-current .trip-group-head{border:2px solid var(--primary,#2563eb);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.trip-group-name{font-size:18px;font-weight:800;margin:4px 0}
+.current-trip-badge{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:999px;background:#2563eb;color:#fff;font-size:10px;font-weight:800;vertical-align:middle}
+.trip-group-total{min-width:120px;text-align:center;font-size:19px;white-space:nowrap}
+.trip-group-total b{font-size:28px}
+.trip-group-total small{display:block;font-size:11px;font-weight:700}
+.trip-plan-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.trip-plan-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+.trip-plan-row.plan-current{border:2px solid var(--primary,#2563eb);box-shadow:0 3px 12px rgba(0,0,0,.07)}
+@media(max-width:700px){.trip-group-total{min-width:90px;font-size:15px}.trip-group-total b{font-size:24px}.trip-plan-row{align-items:flex-start;flex-direction:column}.trip-plan-row .actions{width:100%}}
+
+
+/* V7.2.17 - Chuyến cố định */
+.fixed-trip-manager .waiting-list-head{align-items:flex-start}
+.fixed-trip-list{display:grid;gap:10px;margin-top:14px}
+.fixed-trip-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+.fixed-trip-row.plan-current{border-color:#0f766e;box-shadow:0 0 0 2px #0f766e18}
+.fixed-trip-time{font-size:18px;white-space:nowrap}
+.fixed-trip-name{min-width:0}.fixed-trip-name b{display:block;font-size:15px}.fixed-trip-name span{display:block;margin-top:3px;color:#475569;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fixed-trip-state{white-space:nowrap}
+.fixed-booking-info{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#f1f5f9;color:#475569;font-size:12px}
+@media(max-width:650px){.fixed-trip-row{grid-template-columns:82px minmax(0,1fr);gap:8px}.fixed-trip-state{grid-column:2}.fixed-trip-time{font-size:16px}.fixed-trip-name b{font-size:14px}}
+
+/* V7.2.18 - Quản lý chuyến/tuyến cố định */
+.trip-plan-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:7px}.trip-plan-actions .danger{color:#b91c1c;border-color:#fecaca}.fixed-trip-row{min-height:74px}.fixed-trip-state{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fixed-trip-manager .waiting-list-head .btn{white-space:nowrap}
+@media(max-width:650px){.trip-plan-actions{justify-content:flex-start}.fixed-trip-state{align-items:flex-start}.fixed-trip-manager .waiting-list-head{gap:10px}.fixed-trip-manager .waiting-list-head .btn{width:100%}}
+/* V7.2.20 - compact booking form for phones */
+.booking-form-card{max-width:760px}.booking-form-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.booking-form-head h3{margin:0}.booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.booking-grid .field{margin:7px 0}.booking-grid .field-trip{grid-column:1/-1}.booking-grid input,.booking-grid select{padding:10px}.booking-route-hint{font-size:12px;color:#475569;background:#f1f5f9;border-radius:9px;padding:8px 10px;margin:6px 0}.booking-actions{justify-content:flex-end}@media(max-width:600px){.booking-form-card{padding:12px;border-radius:12px}.booking-form-head{margin-bottom:2px}.booking-grid{grid-template-columns:1fr 1fr;gap:0 7px}.booking-grid .field{margin:5px 0}.booking-grid .field-trip{grid-column:1/-1}.booking-grid input,.booking-grid select{padding:9px 8px;border-radius:8px;font-size:14px}.booking-grid label{font-size:12px;font-weight:700}.booking-route-hint{font-size:11px;padding:7px 8px}.booking-actions{margin-top:7px}.booking-actions .btn{flex:1;padding:10px 8px}.fixed-booking-info{display:none}}
+
+/* V7.2.22 - Thông tin khách trên một hàng */
+.customer-one-row{
+  display:grid;
+  grid-template-columns:minmax(125px,1.05fr) minmax(170px,1.35fr) minmax(170px,1.35fr) 70px auto auto;
+  align-items:center;
+  gap:9px;
+  min-height:40px;
+}
+.customer-name,
+.customer-pickup,
+.customer-dropoff{
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.customer-name{font-size:13px;font-weight:900;color:#172033}
+.customer-pickup,.customer-dropoff{font-size:12px;font-weight:700;color:#475569}
+.customer-pickup span{color:#b42318}.customer-dropoff span{color:#175cd3}
+.customer-pax{text-align:center;white-space:nowrap;font-size:13px;font-weight:900}
+.customer-one-row .compact-status{white-space:nowrap}
+.customer-one-row .compact-actions{display:flex;justify-content:flex-end;gap:5px;white-space:nowrap}
+@media(max-width:900px){
+  .customer-one-row{grid-template-columns:minmax(105px,1fr) minmax(120px,1.2fr) minmax(120px,1.2fr) 55px auto;gap:6px}
+  .customer-one-row .compact-actions{grid-column:1/-1;justify-content:flex-end}
+}
+@media(max-width:600px){
+  .trip-group-list{padding:0 4px}
+  .trip-group-list .compact-trip{padding:6px 2px}
+  .customer-one-row{
+    grid-template-columns:minmax(90px,1fr) minmax(105px,1.2fr) minmax(105px,1.2fr) 48px;
+    gap:5px;
+    min-height:34px;
+  }
+  .customer-name{font-size:11px}
+  .customer-pickup,.customer-dropoff{font-size:10px}
+  .customer-pax{font-size:11px}
+  .customer-one-row .compact-status{display:none}
+  .customer-one-row .compact-actions{grid-column:1/-1;justify-content:flex-end}
+  .customer-one-row .compact-btn{min-height:26px;padding:4px 6px;font-size:9px}
+}
+
+/* V7.2.23 - chuẩn hóa liên kết ngày/chuyến và hiển thị ngày Việt Nam */
+.trip-group-date{font-variant-numeric:tabular-nums}
+.trip-group-head{min-width:0}
+.trip-group-head>div:first-child{min-width:0}
+.edit-booking-grid{margin-top:2px}
+@media(max-width:600px){.edit-booking-grid .field-trip{grid-column:1/-1}.edit-booking-grid{gap:0 7px}}
+
+/* V7.2.26 - Điều hành tra cứu ngày trong Tổng quan */
+.dashboard-date-picker{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.dashboard-date-picker label{font-size:12px;font-weight:800;color:#475569}
+.dashboard-date-picker input{height:34px;border:1px solid #cbd5e1;border-radius:8px;padding:5px 9px;background:#fff;font:inherit;font-size:13px;color:#0f172a}
+.dashboard-today-btn{min-height:34px;padding:5px 10px;font-size:12px}
+@media(max-width:520px){
+  .dashboard-date-picker{gap:5px}
+  .dashboard-date-picker label{width:100%}
+  .dashboard-date-picker input{flex:1;min-width:0}
+  .dashboard-today-btn{white-space:nowrap}
+}
+
+/* V7.2.28 - ổn định khu vực danh sách và form */
+.main{min-height:100vh;overflow:hidden}.main #content{min-height:0}.daily-trip-board{height:calc(100vh - 250px);min-height:280px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding-right:4px}.dashboard-date-picker{margin-top:8px}.booking-grid{align-items:start}.booking-grid .field{min-width:0}.booking-grid input,.booking-grid select{width:100%;box-sizing:border-box}
+@media(max-width:760px){.daily-trip-board{height:calc(100vh - 285px);min-height:240px}.main{overflow:hidden}.booking-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+
+/* V7.2.29 - Realtime chuyển chuyến + nhận cả chuyến nhanh */
+.trip-group-total-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px}
+.receive-trip-btn{min-height:30px;padding:5px 9px;font-size:10px;white-space:nowrap}
+@media(max-width:700px){.trip-group-total-wrap{min-width:88px}.receive-trip-btn{font-size:9px;padding:5px 7px}}
+.history-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr auto;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #eee}.history-row small{color:#777}@media(max-width:700px){.history-row{grid-template-columns:1fr 1fr;gap:6px;font-size:13px}}
+.driver-map-list{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:240px;overflow:auto}.driver-map-row{display:grid;grid-template-columns:1.4fr 1fr 1fr .6fr .8fr;gap:8px;align-items:center;padding:9px 10px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px}.driver-map-row small{color:#6b7280}@media(max-width:700px){.driver-map-row{grid-template-columns:1fr 1fr;}.driver-map-row small{grid-column:2}}
+.driver-map-list{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:240px;overflow:auto}.driver-map-row{display:grid;grid-template-columns:1.4fr 1fr 1fr .6fr .8fr;gap:8px;align-items:center;padding:9px 10px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px}.driver-map-row small{color:#6b7280}@media(max-width:700px){.driver-map-row{grid-template-columns:1fr 1fr}.driver-map-row small{grid-column:2}}
+
+.gps-status{padding:8px 0;font-size:13px;min-height:34px}.gps-status .btn{margin-right:8px}
+/* V7.2.34 */
+.customer-suggest{font-size:11px;color:#15803d;min-height:14px;margin-top:3px}
+.driver-pickup-overview{margin-bottom:10px}
+.driver-pickup-card{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-top:8px;background:#fff}
+.driver-pickup-head{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;font-size:14px}
+.driver-pickup-head b{font-size:16px}
+.driver-pickup-stats{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.driver-pickup-stats span{padding:5px 8px;border-radius:8px;background:#f8fafc;font-size:12px}
+.driver-pickup-stats b{font-size:15px}
+.driver-pickup-customers{display:flex;flex-direction:column;gap:5px}
+.driver-pickup-customer{display:grid;grid-template-columns:1.4fr 1.2fr .5fr .9fr;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;background:#f8fafc;font-size:12px}
+.driver-pickup-customer strong{font-size:15px;text-align:center}
+.driver-pickup-customer small{text-align:right;color:#64748b}
+@media(max-width:700px){.driver-pickup-customer{grid-template-columns:1fr 1fr}.driver-pickup-customer strong,.driver-pickup-customer small{text-align:left}.driver-pickup-stats{gap:4px}.driver-pickup-stats span{font-size:11px;padding:4px 6px}}
+.leaflet-tooltip.driver-name-tooltip{font-weight:800}
+
+
+/* V7.2.35 - bộ lọc tài xế/chuyến và gợi ý địa chỉ bản đồ */
+.driver-pickup-toolbar{display:grid;grid-template-columns:minmax(180px,1.6fr) minmax(150px,1fr) minmax(130px,.8fr) auto;gap:7px;align-items:center;margin:10px 0}
+.driver-pickup-toolbar input,.driver-pickup-toolbar select{width:100%;box-sizing:border-box;min-width:0;height:36px;border:1px solid #cbd5e1;border-radius:9px;padding:7px 9px;background:#fff;font:inherit;font-size:13px}
+.driver-pickup-empty-select{padding:18px;text-align:center;border:1px dashed #cbd5e1;border-radius:10px;background:#f8fafc;color:#475569}
+.geo-field{position:relative}.geo-suggestions{display:none;position:absolute;z-index:1000;left:0;right:0;top:100%;background:#fff;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 8px 24px rgba(15,23,42,.12);overflow:hidden;max-height:230px;overflow-y:auto}.geo-suggestions.show{display:block}.geo-option{display:block;width:100%;border:0;border-bottom:1px solid #eef2f7;background:#fff;text-align:left;padding:9px 10px;cursor:pointer}.geo-option:hover{background:#f8fafc}.geo-option b{display:block;font-size:12px;color:#172033}.geo-option small{display:block;color:#64748b;margin-top:3px;font-size:10px}.geo-loading,.geo-selected{padding:10px;font-size:11px;color:#475569}.geo-selected{color:#15803d}
+@media(max-width:700px){.driver-pickup-toolbar{grid-template-columns:1fr 1fr}.driver-pickup-toolbar .driver-pickup-search{grid-column:1/-1}.driver-pickup-toolbar .btn{width:100%;min-height:36px}}
+@media(max-width:600px){.geo-suggestions{max-height:200px}.geo-option{padding:8px}.geo-option b{font-size:11px}}
+
+/* V7.2.40 - Tổng quan điều hành: nhóm thống kê nằm ngang hàng với Tra cứu khách hàng */
+.dispatcher-dashboard{margin-bottom:10px}
+.dispatcher-search-panel{border-top:1px solid #eef2f7;margin-top:8px;padding-top:10px}
+.dispatcher-search-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.dispatcher-search-title{font-weight:800;white-space:nowrap}
+.dispatcher-stat-inline{display:flex;align-items:stretch;gap:6px;flex:1;justify-content:flex-end;min-width:0}
+.dispatcher-stat-card{appearance:none;border:1px solid #e2e8f0;border-radius:10px;background:#fff;min-width:88px;height:44px;padding:5px 9px;display:grid;grid-template-columns:auto 1fr auto;column-gap:5px;align-items:center;text-align:left;cursor:pointer;font:inherit;transition:.15s;white-space:nowrap}
+.dispatcher-stat-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.dispatcher-stat-card.selected{border:2px solid #334155;box-shadow:0 3px 10px rgba(15,23,42,.1)}
+.dispatcher-stat-icon{font-size:15px}
+.dispatcher-stat-label{font-size:11px;color:#64748b;font-weight:700}
+.dispatcher-stat-card strong{font-size:19px;line-height:1;font-weight:900}
+.dispatcher-search-grid{display:grid;grid-template-columns:1.1fr 1.1fr .8fr 1.5fr;gap:8px}
+.dispatcher-search-grid .field{min-width:0}
+.dispatcher-search-grid input,.dispatcher-search-grid select{width:100%;box-sizing:border-box;height:38px}
+.dispatcher-search-actions{margin-top:9px;display:flex;gap:7px;flex-wrap:wrap}
+.dispatcher-default-empty{min-height:180px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:5px;color:#64748b}
+.dispatcher-default-empty b{color:#334155}
+.dispatcher-default-number{font-size:38px;font-weight:900;color:#0f172a;line-height:1}
+.dispatcher-result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px}
+.dispatcher-result-head h3{margin:0 0 3px}
+.dispatcher-result-head>b{font-size:18px;white-space:nowrap}
+@media(max-width:1050px){.dispatcher-search-head{align-items:flex-start;flex-direction:column}.dispatcher-stat-inline{width:100%;justify-content:flex-start}.dispatcher-stat-card{flex:1;min-width:0}}
+@media(max-width:900px){.dispatcher-search-grid{grid-template-columns:1fr 1fr}.dispatcher-stat-card{height:42px;padding:4px 7px}.dispatcher-stat-label{font-size:10px}.dispatcher-stat-card strong{font-size:18px}}
+@media(max-width:600px){.dispatcher-search-grid{grid-template-columns:1fr}.dispatcher-stat-inline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.dispatcher-stat-card{width:100%;height:44px}.dispatcher-stat-card:last-child{grid-column:1/-1}.dispatcher-result-head{align-items:flex-start}}
+
+/* V7.2.42 - Chọn/xóa nhiều khách + giao diện điện thoại */
+.dispatcher-bulk-toolbar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:9px 10px;
+  margin:4px 0 8px;
+  border:1px solid #e2e8f0;
+  border-radius:11px;
+  background:#f8fafc;
+}
+.bulk-select-all{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.bulk-select-all input,
+.customer-select input{
+  width:18px;
+  height:18px;
+  accent-color:#0f766e;
+  cursor:pointer;
+}
+.bulk-selected-count{color:#475569;font-size:13px}
+.bulk-delete-btn{margin-left:auto}
+.bulk-delete-btn:disabled{opacity:.45;cursor:not-allowed}
+.customer-select{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  min-width:28px;
+  cursor:pointer;
+}
+.customer-dispatcher-row{grid-template-columns:28px minmax(125px,1.05fr) minmax(170px,1.35fr) minmax(170px,1.35fr) 70px auto auto auto}
+
+/* Điện thoại: tăng độ rõ chữ và gom toàn bộ chức năng vào thanh công cụ nhìn thấy ngay */
+@media(max-width:600px){
+  body{font-size:16px;background:#f4f6f8}
+  .layout{display:block;min-height:100vh}
+  .side{
+    position:sticky;
+    top:0;
+    z-index:200;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    padding:8px;
+    background:#0f172a;
+    box-shadow:0 4px 14px #0003;
+    overflow:visible;
+  }
+  .brand{
+    grid-column:1/-1;
+    margin:0 2px 2px;
+    padding:3px 2px 6px;
+    font-size:17px;
+    text-align:left;
+  }
+  .side button{
+    width:100%;
+    min-height:54px;
+    padding:7px 4px;
+    border-radius:10px;
+    background:#172033;
+    color:#e2e8f0;
+    font-size:11px;
+    font-weight:800;
+    line-height:1.2;
+    text-align:center;
+    white-space:normal;
+    overflow:visible;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .side button:hover{background:#243244;color:#fff}
+  .main{padding:10px;max-width:none}
+  .top{margin-bottom:10px;gap:8px}
+  .top h2{font-size:20px;margin:0}
+  .top b{font-size:13px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card{padding:12px;border-radius:13px;margin-bottom:10px}
+  .field{gap:5px;margin:10px 0}
+  .field label{font-size:14px;font-weight:800;color:#334155}
+  .field input,.field select,.driver-select{height:46px;padding:9px 11px;border-radius:10px;font-size:16px}
+  .btn{min-height:44px;padding:9px 12px;font-size:14px;border-radius:10px}
+  .dispatcher-dashboard .waiting-list-head{gap:7px}
+  .dispatcher-dashboard .waiting-list-head h3{font-size:18px}
+  .dispatcher-dashboard .muted{font-size:13px;line-height:1.35}
+  .dispatcher-search-panel{padding-top:8px}
+  .dispatcher-search-title{font-size:18px}
+  .dispatcher-stat-inline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .dispatcher-stat-card{height:50px;min-width:0;padding:6px 8px;border-radius:10px}
+  .dispatcher-stat-card:last-child{grid-column:1/-1}
+  .dispatcher-stat-icon{font-size:17px}
+  .dispatcher-stat-label{font-size:12px;color:#475569}
+  .dispatcher-stat-card strong{font-size:21px}
+  .dispatcher-search-grid{grid-template-columns:1fr;gap:2px}
+  .dispatcher-search-grid input,.dispatcher-search-grid select{height:46px;font-size:16px}
+  .dispatcher-search-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .dispatcher-search-actions .btn{width:100%}
+  .dispatcher-result-head{padding:9px 2px;gap:8px}
+  .dispatcher-result-head h3{font-size:18px}
+  .dispatcher-result-head>b{font-size:16px}
+  .dispatcher-bulk-toolbar{gap:7px;padding:9px 8px}
+  .bulk-select-all{font-size:14px}
+  .bulk-selected-count{font-size:13px}
+  .bulk-delete-btn{margin-left:0;width:100%}
+  .customer-one-row,
+  .customer-dispatcher-row{
+    grid-template-columns:26px minmax(0,1fr) 58px;
+    grid-template-rows:auto auto auto;
+    gap:5px 7px;
+    min-height:0;
+    padding:6px 0;
+  }
+  .customer-select{width:26px;min-width:26px;grid-column:1;grid-row:1/3;align-items:flex-start;padding-top:2px}
+  .customer-name{grid-column:2;grid-row:1;font-size:14px;line-height:1.25}
+  .customer-pax{grid-column:3;grid-row:1;text-align:right;font-size:14px}
+  .customer-pickup{grid-column:2/4;grid-row:2;font-size:13px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .customer-dropoff{grid-column:2/4;grid-row:3;font-size:13px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .customer-one-row .compact-status{grid-column:2;grid-row:4;display:block;justify-self:start}
+  .customer-one-row .compact-status .badge{font-size:11px;padding:5px 8px;max-width:none}
+  .customer-one-row .compact-actions{grid-column:3;grid-row:4;display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+  .customer-one-row .compact-btn{min-height:38px;padding:7px 8px;font-size:11px;border-radius:9px}
+  .compact-trip{margin:7px 0;padding:4px 0}
+  .route-value{font-size:14px}
+  .actions{gap:6px;margin-top:8px}
+  .daily-trip-board{height:calc(100vh - 300px);min-height:220px}
+}
+
+@media(min-width:601px) and (max-width:900px){
+  .customer-dispatcher-row{grid-template-columns:28px minmax(105px,1fr) minmax(120px,1.2fr) minmax(120px,1.2fr) 55px auto auto auto}
+}
+
+/* V7.2.43 - realtime cross-device + thông báo tài xế */
+.top-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.realtime-indicator{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #dbe4ec;background:#f8fafc;border-radius:999px;font-size:12px;font-weight:800;color:#334155;white-space:nowrap}
+.notification-btn{position:relative;border:1px solid #dbe4ec;background:#fff7ed;color:#9a3412;border-radius:9px;min-width:40px;height:36px;font-weight:900}
+.notification-btn span{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;margin-left:2px}
+.realtime-toast-host{position:fixed;right:18px;top:70px;z-index:3000;display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 24px));pointer-events:none}
+.realtime-toast{transform:translateY(-8px);opacity:0;background:#0f172a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 30px #0003;border:1px solid #334155;display:flex;flex-direction:column;gap:4px;transition:.2s;font-size:13px}
+.realtime-toast.show{transform:translateY(0);opacity:1}
+.realtime-toast b{font-size:13px}.realtime-toast span{font-size:14px;line-height:1.35}
+
+/* Điện thoại: thông tin mỗi khách vẫn giữ đúng một dòng, có thể vuốt ngang trong dòng */
+@media(max-width:600px){
+  .top{align-items:center}
+  .top-right{gap:5px}
+  .realtime-indicator{font-size:10px;padding:4px 6px}
+  .notification-btn{height:34px;min-width:38px}
+  .realtime-toast-host{right:8px;top:58px;width:calc(100vw - 16px)}
+  .customer-one-row,
+  .customer-dispatcher-row{
+    display:grid;
+    grid-template-columns:24px 105px minmax(150px,1.2fr) minmax(150px,1.2fr) 42px auto auto;
+    grid-template-rows:1fr;
+    align-items:center;
+    gap:7px;
+    min-width:735px;
+    min-height:45px;
+    padding:4px 0;
+    white-space:nowrap;
+    overflow:visible;
+  }
+  .trip.compact-trip{overflow-x:auto;overflow-y:hidden}
+  .customer-select{grid-column:auto!important;grid-row:auto!important;width:24px;min-width:24px;padding:0;display:flex;align-items:center;justify-content:center}
+  .customer-name{grid-column:auto!important;grid-row:auto!important;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .customer-pickup,.customer-dropoff{grid-column:auto!important;grid-row:auto!important;font-size:12px;line-height:1.2;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+  .customer-pax{grid-column:auto!important;grid-row:auto!important;text-align:center;font-size:12px;white-space:nowrap}
+  .customer-one-row .compact-status{grid-column:auto!important;grid-row:auto!important;display:block;white-space:nowrap}
+  .customer-one-row .compact-status .badge{font-size:10px;padding:5px 7px;max-width:120px}
+  .customer-one-row .compact-actions{grid-column:auto!important;grid-row:auto!important;display:flex;justify-content:flex-end;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+  .customer-one-row .compact-btn{min-height:36px;padding:7px 8px;font-size:10px;border-radius:9px;white-space:nowrap}
+}
+/* V7.2.44 - giao diện tài xế: mỗi khách đúng 1 hàng */
+.driver-customer-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 58px auto auto auto auto;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+  padding:6px 0;
+}
+.driver-customer-pickup{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:15px;
+}
+.driver-customer-pickup b{font-weight:800}
+.driver-customer-pax{
+  white-space:nowrap;
+  text-align:center;
+  font-size:15px;
+}
+.driver-customer-row .compact-btn{
+  min-height:40px;
+  padding:8px 10px;
+  font-size:12px;
+  white-space:nowrap;
+}
+.driver-receive-btn{font-weight:900}
+.driver-fail-btn{font-weight:800}
+@media(max-width:700px){
+  .driver-customer-row{
+    grid-template-columns:minmax(0,1fr) 42px 46px 72px 82px;
+    gap:4px;
+    padding:5px 0;
+  }
+  .driver-customer-pickup{font-size:14px}
+  .driver-customer-pax{font-size:14px}
+  .driver-customer-row .compact-btn{
+    min-height:42px;
+    height:42px;
+    padding:7px 5px;
+    font-size:10px;
+    border-radius:9px;
+  }
+  .driver-fail-btn{display:none}
+}
+@media(max-width:430px){
+  .driver-customer-row{grid-template-columns:minmax(0,1fr) 38px 42px 68px 78px;gap:3px}
+  .driver-customer-pickup{font-size:13px}
+  .driver-customer-row .compact-btn{font-size:9px;padding:6px 3px}
+}
+
+.driver-failed-trip{background:#fff1f2!important;border-color:#ef4444!important;color:#991b1b!important;box-shadow:0 0 0 1px #fecaca inset}
+.driver-failed-trip .driver-customer-pickup b{color:#b91c1c}
+.driver-failed-trip .driver-customer-pax,.driver-failed-trip .driver-call-btn,.driver-failed-trip .driver-map-btn{opacity:.92}
+@media(max-width:800px){.driver-compact-trip{margin:7px 0;padding:9px 7px}.driver-customer-row{gap:5px}.driver-customer-pickup{font-size:15px;min-width:0}.driver-customer-pax{font-size:15px;white-space:nowrap}.compact-btn{min-height:40px;padding:9px 10px;font-size:14px}}
+
+/* V7.2.4 - direct failure reasons + bulk assignment */
+.failure-modal{max-width:560px}.failure-reasons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.failure-reason-btn{border:1px solid #dbe3ea;background:#fff;border-radius:12px;padding:12px;text-align:left;font:inherit;font-weight:700;cursor:pointer}.failure-reason-btn:hover{border-color:#0f766e;background:#f0fdfa}.failure-reason-btn.other{grid-column:1/-1}.field-input{width:100%;box-sizing:border-box;border:1px solid #dbe3ea;border-radius:10px;padding:11px;font:inherit}.bulk-assign-modal{max-width:780px}.bulk-assign-quick{display:flex;gap:8px;align-items:center;padding:10px;background:#f8fafc;border-radius:12px;margin:12px 0}.bulk-assign-quick label{font-weight:700;white-space:nowrap}.bulk-assign-list{max-height:55vh;overflow:auto;display:grid;gap:8px}.bulk-assign-row{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;align-items:center;border:1px solid #e2e8f0;border-radius:10px;padding:9px}.bulk-assign-customer{min-width:0}.bulk-assign-customer span{display:block;color:#64748b;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+@media(max-width:640px){.failure-reasons{grid-template-columns:1fr}.failure-reason-btn.other{grid-column:auto}.bulk-assign-quick{flex-wrap:wrap}.bulk-assign-row{grid-template-columns:1fr}.bulk-assign-row .driver-select{width:100%}}
+
+/* V7.2.5 PWA */
+.pwa-install-btn{
+  position:fixed; right:14px; bottom:14px; z-index:99999;
+  border:0; border-radius:999px; padding:11px 15px;
+  font-weight:700; font-size:14px; cursor:pointer;
+  background:#0f766e; color:#fff; box-shadow:0 6px 20px rgba(0,0,0,.18);
+}
+.pwa-install-btn[hidden]{display:none!important}
+.pwa-install-help{
+  position:fixed; inset:0; z-index:100000; display:flex;
+  align-items:center; justify-content:center; padding:20px;
+  background:rgba(0,0,0,.45);
+}
+.pwa-install-help[hidden]{display:none!important}
+.pwa-help-card{
+  max-width:390px; width:100%; background:#fff; color:#111;
+  border-radius:18px; padding:22px; box-shadow:0 15px 50px rgba(0,0,0,.25);
+}
+.pwa-help-title{font-size:19px;font-weight:800;margin-bottom:12px}
+.pwa-help-card button{
+  margin-top:16px;border:0;border-radius:10px;padding:10px 16px;
+  background:#0f766e;color:#fff;font-weight:700;cursor:pointer
+}
+
+.push-enable-btn{border:0;border-radius:9px;padding:8px 10px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;font-size:12px}@media(max-width:700px){.push-enable-btn{font-size:11px;padding:7px 8px}.top-right{gap:5px;flex-wrap:wrap}}
+
+/* V7.2.6 NAVIGATION MODE */
+.nav-card{overflow:hidden}
+.nav-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.nav-status-box{background:#eef8f7;border:1px solid #c9e9e5;border-radius:14px;padding:12px;margin-bottom:12px}
+.nav-stats{display:flex;gap:18px;font-size:18px;font-weight:800;margin-top:6px}
+.nav-progress{height:8px;background:#d8e1e5;border-radius:99px;overflow:hidden;margin-top:10px}
+.nav-progress>div{height:100%;width:0;background:#1976d2;border-radius:99px;transition:width .5s ease}
+.nav-map{height:56vh;min-height:430px;max-height:650px;border-radius:14px;overflow:hidden;background:#e9eef1}
+.nav-current-marker{width:42px;height:42px;display:flex;align-items:center;justify-content:center;position:relative;transform-origin:center center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
+.nav-car{font-size:29px;line-height:1;position:relative;z-index:2}
+.nav-pulse{position:absolute;width:36px;height:36px;border-radius:50%;background:rgba(25,118,210,.20);border:2px solid rgba(25,118,210,.45);animation:navPulse 1.8s infinite}
+@keyframes navPulse{0%{transform:scale(.75);opacity:.9}70%{transform:scale(1.25);opacity:.15}100%{transform:scale(1.3);opacity:0}}
+.nav-origin-marker,.nav-dest-marker{font-size:27px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+
+/* V7.2.6 NAV2 - driver visual navigation */
+.nav-card{padding:12px!important}
+.nav-card .waiting-list-head{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0}
+.nav-start-big{font-size:17px!important;font-weight:900!important;min-height:48px;padding:12px 22px!important}
+.nav-controls{position:sticky;top:54px;z-index:6;background:rgba(255,255,255,.96);padding:8px 0}
+.nav-status-box{position:sticky;top:110px;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.nav-map-wrap{position:relative}
+.nav-map{height:68vh;min-height:520px;max-height:760px;border-radius:16px;overflow:hidden;background:#e8edf0;border:1px solid #d8e0e5}
+.nav-map-help{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(15,23,42,.82);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;pointer-events:none}
+.route-details{margin-top:10px;background:#f8fafb;border-radius:12px;padding:10px}
+.route-details summary{cursor:pointer;font-weight:800}
+@media (max-width:700px){
+  .nav-map{height:66vh;min-height:430px}
+  .nav-status-box{top:105px}
+  .nav-controls{top:50px}
+  .nav-card .waiting-list-head h3{font-size:18px}
+}
+
+/* V7.2.7 — Bản đồ tìm vị trí giống giao diện bản đồ dẫn đường */
+.booking-location-map-card{margin-top:12px;border:1px solid #dbe3ec;border-radius:14px;background:#fff;overflow:visible;position:relative}
+.booking-location-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid #eef2f7;flex-wrap:wrap}
+.booking-map-actions{display:flex;gap:6px;flex-wrap:wrap}
+.booking-map-actions .btn{min-height:34px;padding:7px 10px;font-size:12px}
+.booking-map-target.active{background:#0f766e;color:#fff;border-color:#0f766e}
+.booking-map-search-row{display:flex;gap:7px;padding:10px 12px 6px;background:#fff}
+.booking-map-search-row input{flex:1;min-width:0;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;font-size:13px;box-sizing:border-box}
+.booking-map-search-row .btn{min-width:70px}
+.booking-location-map-wrap{position:relative;margin:0 12px 0;border-radius:12px;overflow:hidden;border:1px solid #d6dee8;background:#e8eef2}
+#bookingLocationMap{height:430px;width:100%;min-height:330px}
+.booking-map-hint{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.94);border:1px solid #dbe3ec;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:700;box-shadow:0 2px 10px rgba(15,23,42,.12);pointer-events:none}
+.booking-map-status{padding:8px 12px;font-size:11px;color:#64748b;min-height:15px}
+.booking-map-marker{width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:18px;background:#fff;border:3px solid #0f766e;box-shadow:0 3px 10px rgba(15,23,42,.3)}
+.booking-map-marker.dropoff{border-color:#dc2626}
+.booking-map-marker::first-letter{transform:rotate(45deg)}
+.booking-map-search-suggestions{position:absolute;left:12px;right:12px;top:104px;z-index:2000;max-height:260px}
+@media(max-width:760px){
+  #bookingLocationMap{height:52vh;min-height:330px}
+  .booking-location-head{align-items:flex-start}
+  .booking-map-actions{width:100%}
+  .booking-map-actions .btn{flex:1}
+  .booking-map-search-row{padding-left:8px;padding-right:8px}
+  .booking-location-map-wrap{margin-left:8px;margin-right:8px}
+  .booking-map-hint{font-size:10px;left:7px;bottom:7px}
+}
+
+/* V7.2.8 - Tối ưu màn hình tài xế trên điện thoại */
+.driver-daily-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:nowrap;
+  padding:16px 18px;
+}
+.driver-daily-title{margin:0!important;white-space:nowrap;font-size:clamp(18px,4.8vw,28px)!important}
+.driver-daily-head .daily-date{white-space:nowrap;font-size:clamp(13px,3.6vw,18px)}
+.driver-daily-head .daily-total{margin-left:auto;white-space:nowrap;text-align:right}
+.driver-daily-head .daily-total small{display:inline;font-size:12px}
+.trip-group-date,.trip-group-route{display:none!important}
+.trip-group-head{padding:9px 12px!important;min-height:0!important}
+.trip-group-name{font-size:clamp(16px,4.2vw,22px)!important;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.driver-customer-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:
+    "info top"
+    "meta bottom";
+  align-items:center;
+  gap:9px 10px!important;
+  min-width:0;
+  padding:11px 8px!important;
+}
+.driver-customer-info{grid-area:info;min-width:0;display:flex;flex-direction:column;gap:7px}
+.driver-customer-pickup,.driver-customer-dropoff{
+  min-width:0!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+  font-size:15px!important;
+}
+.driver-customer-dropoff{color:#334155}
+.driver-customer-actions-top{grid-area:top;display:flex;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
+.driver-customer-actions-top .compact-btn{min-height:42px!important;padding:8px 10px!important;font-size:12px!important}
+.driver-customer-meta{grid-area:meta;justify-self:start;font-size:15px;white-space:nowrap;padding-left:2px}
+.driver-customer-actions-bottom{grid-area:bottom;display:flex;justify-content:flex-end;gap:6px;min-width:0}
+.driver-customer-actions-bottom .compact-btn{min-height:40px!important;padding:8px 10px!important;font-size:12px!important}
+.driver-cancel-btn{display:none!important}
+@media(max-width:520px){
+  .driver-daily-head{gap:6px;padding:13px 10px}
+  .driver-daily-title{font-size:18px!important}
+  .driver-daily-head .daily-date{font-size:13px}
+  .driver-daily-head .daily-total{font-size:14px}
+  .driver-daily-head .daily-total small{display:block;font-size:10px}
+  .driver-customer-row{gap:8px 6px!important;padding:10px 4px!important}
+  .driver-customer-pickup,.driver-customer-dropoff{font-size:14px!important}
+  .driver-customer-actions-top .compact-btn,.driver-customer-actions-bottom .compact-btn{font-size:11px!important;padding:8px 7px!important}
+}
+@media(max-width:380px){
+  .driver-daily-title{font-size:16px!important}
+  .driver-daily-head .daily-date{font-size:12px}
+  .driver-daily-head .daily-total{font-size:13px}
+  .driver-customer-actions-top .compact-btn,.driver-customer-actions-bottom .compact-btn{font-size:10px!important;padding:7px 5px!important}
+}
+
+/* V7.2.9 - Giao diện nhập khách nhanh cho tài xế */
+.quick-booking-card{max-width:620px;margin:0 auto}
+.quick-booking-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+.quick-booking-grid .field-full{grid-column:1/-1}
+.quick-booking-grid .field{margin:5px 0}
+.quick-booking-grid label{font-size:12px;font-weight:800}
+.quick-booking-grid input,.quick-booking-grid select{min-height:42px;box-sizing:border-box}
+.quick-phone-row{display:flex;align-items:stretch;gap:5px}
+.quick-phone-row input{flex:1;min-width:0}
+.quick-paste-phone{width:44px;min-width:44px;padding:0!important;display:flex;align-items:center;justify-content:center}
+@media(max-width:520px){
+  .quick-booking-card{padding:11px;border-radius:14px}
+  .quick-booking-grid{gap:3px 7px}
+  .quick-booking-grid .field{margin:4px 0}
+  .quick-booking-grid input,.quick-booking-grid select{min-height:40px;padding:8px 7px;font-size:14px}
+  .quick-booking-grid label{font-size:11px}
+  .quick-booking-card .booking-form-head h3{font-size:19px}
+  .quick-booking-card .booking-actions{margin-top:8px;gap:7px}
+  .quick-booking-card .booking-actions .btn{min-height:42px}
+}
+
+/* V7.3.0 - Driver compact two-row customer card */
+.driver-customer-row{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:
+    "pickup top"
+    "pax bottom";
+  gap:7px 8px!important;
+  align-items:center!important;
+  padding:9px 5px!important;
+}
+.driver-customer-top-left{grid-area:pickup;min-width:0}
+.driver-customer-bottom-left{grid-area:pax;min-width:0}
+.driver-customer-pickup{
+  font-size:clamp(15px,4vw,18px)!important;
+  font-weight:900!important;
+  color:#0f172a!important;
+  line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+}
+.driver-customer-actions-top{grid-area:top;display:flex;justify-content:flex-end;align-items:center;gap:5px!important;flex-wrap:wrap}
+.driver-customer-actions-bottom{grid-area:bottom;display:flex;justify-content:flex-end;align-items:center;gap:5px!important}
+.driver-customer-pax{font-size:clamp(15px,4vw,18px)!important;font-weight:900!important;color:#0f766e!important}
+.driver-customer-actions-top .compact-btn,.driver-customer-actions-bottom .compact-btn{min-height:38px!important;padding:8px 9px!important;font-size:11px!important;font-weight:900!important;white-space:nowrap}
+.driver-complete-badge{display:inline-flex;align-items:center;justify-content:center;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:10px;padding:9px 10px;font-size:11px;font-weight:900;white-space:nowrap}
+.driver-customer-dropoff-line{padding:0 5px 9px;color:#475569;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.driver-customer-dropoff-line b{color:#334155}
+@media(max-width:380px){
+  .driver-customer-actions-top .compact-btn,.driver-customer-actions-bottom .compact-btn{font-size:10px!important;padding:7px 6px!important}
+  .driver-complete-badge{font-size:10px;padding:8px 6px}
+}
+
+
+/* V7.3.1 - Thu gọn form thêm khách: số lượng và gán tài xế cùng hàng */
+.quick-booking-grid{gap:1px 8px!important;align-items:end!important}
+.quick-booking-grid .field{margin:2px 0!important;min-width:0}
+.quick-booking-grid .field-driver-assign{grid-column:auto!important}
+.quick-booking-grid label{display:block;margin-bottom:3px;line-height:1.15}
+.quick-booking-grid input,.quick-booking-grid select{min-height:38px!important;padding:7px 8px!important}
+.quick-booking-card .booking-actions{margin-top:6px!important}
+@media(max-width:520px){
+  .quick-booking-grid{gap:1px 6px!important}
+  .quick-booking-grid .field{margin:2px 0!important}
+  .quick-booking-grid input,.quick-booking-grid select{min-height:38px!important;font-size:13px!important}
+  .quick-booking-grid label{font-size:11px!important;margin-bottom:2px}
+}
+
+/* V7.3.2 - Ngày và điện thoại cùng hàng; danh sách tài xế bao gồm tài khoản hiện tại */
+.quick-booking-grid .field-date,
+.quick-booking-grid .field-phone{grid-column:auto;min-width:0}
+.quick-booking-grid .field-phone .quick-phone-row{display:flex;gap:5px;align-items:stretch}
+.quick-booking-grid .field-phone .quick-phone-row input{min-width:0;flex:1}
+.quick-booking-grid .field-phone .quick-paste-phone{min-width:40px;padding:6px 9px}
+@media(max-width:420px){
+  .quick-booking-grid{gap:1px 5px!important}
+  .quick-booking-grid .field-phone .quick-paste-phone{min-width:34px;padding:5px}
+}
+
+/* V7.3.5 - compact add-customer form layout */
+.quick-booking-grid .field-trip,
+.quick-booking-grid .field-date,
+.quick-booking-grid .field-phone,
+.quick-booking-grid .field-pickup,
+.quick-booking-grid .field-driver-assign {
+  grid-column: auto !important;
+  min-width: 0;
+}
+.quick-booking-grid .field-trip select,
+.quick-booking-grid .field-date input,
+.quick-booking-grid .field-phone input,
+.quick-booking-grid .field-pickup input,
+.quick-booking-grid .field-driver-assign select,
+.quick-booking-grid #c {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  .quick-booking-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; }
+  .quick-booking-grid .field-trip,
+  .quick-booking-grid .field-date,
+  .quick-booking-grid .field-phone,
+  .quick-booking-grid .field-pickup,
+  .quick-booking-grid .field-driver-assign { grid-column: auto !important; }
+}
+
+/* V7.3.7 - Form nhập khách: kích thước đồng đều, chữ chức năng nổi bật */
+.quick-booking-card{border:1px solid #d8e1ec!important;background:#fff!important}
+.quick-booking-card .booking-form-head h3{font-size:clamp(20px,4.8vw,26px)!important;font-weight:950!important;color:#0f172a!important;letter-spacing:-.3px}
+.quick-booking-grid{grid-auto-rows:minmax(0,auto)!important;align-items:stretch!important;row-gap:8px!important;column-gap:10px!important}
+.quick-booking-grid .field{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;min-width:0!important;margin:0!important}
+.quick-booking-grid label{display:flex!important;align-items:center!important;min-height:20px!important;margin:0 0 5px!important;font-size:13px!important;line-height:1.2!important;font-weight:950!important;color:#172033!important}
+.quick-booking-grid input,.quick-booking-grid select{width:100%!important;height:44px!important;min-height:44px!important;max-height:44px!important;border:1.5px solid #cbd5e1!important;border-radius:11px!important;background:#fff!important;color:#111827!important;font-size:15px!important;font-weight:650!important;padding:8px 10px!important;line-height:1.2!important}
+.quick-booking-grid .quick-phone-row{height:44px!important;min-height:44px!important;display:flex!important;align-items:stretch!important;gap:7px!important}
+.quick-booking-grid .quick-phone-row input{height:44px!important;flex:1 1 auto!important;min-width:0!important}
+.quick-booking-grid .quick-paste-phone{height:44px!important;min-height:44px!important;width:44px!important;min-width:44px!important;padding:0!important;border-radius:11px!important;background:#e8f4f2!important;color:#0f766e!important;font-size:20px!important;font-weight:950!important}
+.quick-booking-grid input:focus,.quick-booking-grid select:focus{outline:3px solid rgba(13,148,136,.16)!important;border-color:#0f766e!important}
+.quick-booking-grid .field-driver-assign select{font-weight:800!important}
+.quick-booking-card .booking-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:12px!important}
+.quick-booking-card .booking-actions .btn{height:46px!important;min-height:46px!important;border-radius:12px!important;font-size:15px!important;font-weight:950!important}
+.quick-booking-card .booking-actions .btn.primary{background:#0f8b82!important;color:#fff!important;box-shadow:0 3px 0 #08665f!important}
+.quick-booking-card .booking-actions .btn.ghost{background:#e9f4f3!important;color:#0f766e!important}
+@media(max-width:520px){
+  .quick-booking-grid{row-gap:7px!important;column-gap:8px!important}
+  .quick-booking-grid label{font-size:12px!important;min-height:19px!important}
+  .quick-booking-grid input,.quick-booking-grid select,.quick-booking-grid .quick-phone-row,.quick-booking-grid .quick-phone-row input,.quick-booking-grid .quick-paste-phone{height:42px!important;min-height:42px!important;max-height:42px!important}
+  .quick-booking-grid input,.quick-booking-grid select{font-size:14px!important;padding:7px 8px!important}
+  .quick-booking-grid .quick-paste-phone{width:42px!important;min-width:42px!important}
+}
+
+/* V7.3.8 - Tài xế sắp xếp thứ tự khách trước khi đi đón */
+.driver-reorder-controls{display:inline-flex;align-items:center;gap:4px;margin-left:5px}
+.driver-order-btn{width:32px;height:32px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#0f172a;font-size:18px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.driver-order-btn:active{transform:scale(.95);background:#dbeafe}
+.driver-order-btn:hover{background:#e0f2fe;border-color:#0284c7}
+.driver-compact-trip .driver-customer-actions-bottom{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+@media(max-width:700px){.driver-order-btn{width:34px;height:34px}.driver-reorder-controls{margin-left:0}}
+
+/* V7.4.0 - Quản lý hàng hóa cơ bản */
+
+/* V7.4.0 - Quản lý hàng hóa cơ bản */
+
+/* V7.4.1: Nút chụp ảnh trực tiếp */
+
+/* V7.4.3 - Gọn form hàng hóa, ảnh bắt buộc */
+/* V7.4.4 cargo workflow */
+
+/* V7.4.5 - Giao diện đơn hàng theo luồng nhận / lên xe / trả / về văn phòng */
+@media(max-width:700px){
+}
+@media(max-width:480px){
+}
+/* V7.4.6 cargo display */
+
+
+/* V7.4.7 - grouped cargo layout */
+
+/* V7.4.8 - multi customer booking and compact driver row */
+.booking-customer-row{border:1px solid #dbe4ec;border-radius:12px;padding:10px;margin:10px 0;background:#f8fafc}
+.booking-row-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.booking-row-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 120px;gap:8px;align-items:end}
+.booking-customer-row .field{margin:6px 0;min-width:0}
+.booking-customer-row .field input{width:100%;min-width:0}
+.driver-customer-one-line{display:grid;grid-template-columns:minmax(180px,1fr) 70px auto auto minmax(180px,auto);align-items:center;gap:8px;width:100%}
+.driver-one-pickup{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.driver-one-pax{white-space:nowrap;font-size:13px}
+.driver-one-status{white-space:nowrap;justify-self:start}
+.driver-one-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.driver-one-actions .btn{padding:6px 8px;font-size:11px}
+@media(max-width:800px){.booking-row-grid{grid-template-columns:1fr 1fr 90px;gap:6px}.driver-customer-one-line{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.driver-one-pickup{grid-column:1/-1}.driver-one-actions{grid-column:1/-1;justify-content:flex-start}.driver-one-status{justify-self:start}}
+@media(max-width:480px){.booking-row-grid{grid-template-columns:1fr 1fr;gap:6px}.booking-row-grid .field:last-child{grid-column:1/-1}.driver-customer-one-line{grid-template-columns:minmax(0,1fr) auto;gap:5px}.driver-one-pickup{grid-column:1/-1}.driver-one-actions{grid-column:1/-1}.driver-one-status{font-size:10px}}
+
+/* V7.4.9 refinements */
+.trip-time-highlight{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:3px 8px;border-radius:999px;background:#fff7ed;color:#9a3412;border:1px solid #fdba74;font-size:12px;font-weight:800;white-space:nowrap}
+.customer-boarded-dim{opacity:.48;filter:grayscale(.35);transition:opacity .2s ease,filter .2s ease}
+.customer-boarded-dim:hover{opacity:.72;filter:grayscale(.1)}
+/* V7.4.11 - Cargo collection summary */
+
+
+/* V7.4.14 - cargo assignment and collection breakdown */
+
+/* V7.5.0 DRIVER UX: mobile-first, larger touch targets and clear hierarchy */
+.driver-kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.driver-kpi-row>div{background:#f0fdfa;border:1px solid #b8e6dc;border-radius:12px;padding:10px 8px;text-align:center;min-width:0}
+.driver-kpi-row b{display:block;color:#0f766e;font-size:24px;line-height:1.1;font-weight:950}
+.driver-kpi-row small{display:block;color:#475569;font-size:11px;font-weight:750;margin-top:4px}
+.driver-bottom-nav{display:none}
+.driver-compact-trip{transition:opacity .18s,filter .18s}
+.driver-compact-trip.customer-boarded-dim{opacity:.52;filter:grayscale(.65)}
+.driver-one-actions .driver-receive-btn,.driver-one-actions .driver-call-btn,.driver-one-actions .driver-fail-btn{min-height:44px;padding:10px 13px;font-size:13px;border-radius:11px}
+.driver-one-actions .driver-receive-btn{font-weight:950;box-shadow:0 2px 0 #075e55}
+.trip-current{border:2px solid #2563eb;box-shadow:0 5px 18px #2563eb18}
+.trip-past{opacity:.68}
+.realtime-indicator{white-space:nowrap;font-size:12px;font-weight:800}
+@media(max-width:700px){
+ body:has(.driver-bottom-nav) .layout{display:block;min-height:100dvh;padding-bottom:76px}
+ body:has(.driver-bottom-nav) .side{display:none}
+ body:has(.driver-bottom-nav) .main{padding:10px 9px 18px;max-width:100%;}
+ body:has(.driver-bottom-nav) .top{gap:6px;margin-bottom:10px;align-items:flex-start;flex-wrap:wrap}
+ body:has(.driver-bottom-nav) .top h2{font-size:17px;margin:4px 0}
+ body:has(.driver-bottom-nav) .top-right{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+ body:has(.driver-bottom-nav) .push-enable-btn{display:none}
+ .driver-daily-head{padding:12px 10px;border-radius:14px}
+ .driver-daily-title{font-size:20px;margin:0 0 8px}
+ .driver-work-date-controls{gap:5px!important;justify-content:stretch!important}
+ .driver-work-date-controls label{font-size:12px}
+ .driver-work-date-controls input{min-width:0!important;max-width:none!important;flex:1;font-size:14px;min-height:42px}
+ .driver-work-date-controls .btn{min-height:42px;padding:8px 10px}
+ .driver-kpi-row{gap:5px;margin-top:9px}
+ .driver-kpi-row>div{padding:9px 4px}
+ .driver-kpi-row b{font-size:21px}
+ .driver-kpi-row small{font-size:10px}
+ .trip-day-group{margin:10px 0;border-radius:13px;overflow:hidden}
+ .trip-group-head{padding:10px 9px;gap:6px}
+ .trip-group-name{font-size:15px;line-height:1.35}
+ .trip-group-total{font-size:18px}
+ .driver-compact-trip{padding:10px 8px;margin:7px 0;border-radius:11px}
+ .driver-customer-one-line{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .driver-one-pickup{grid-column:1/-1;font-size:15px;line-height:1.35}
+ .driver-one-pax{font-size:14px;align-self:center}
+ .driver-one-status{font-size:11px;max-width:100%;white-space:normal}
+ .driver-one-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;justify-content:stretch}
+ .driver-one-actions .btn{width:100%;min-height:46px;font-size:12px;padding:10px 7px}
+ .driver-reorder-controls{display:flex;gap:6px}
+ .driver-reorder-controls button{min-width:44px;min-height:44px}
+ .driver-bottom-nav{position:fixed;z-index:900;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));background:#fff;border-top:1px solid #dbe3ea;box-shadow:0 -5px 18px #0f172a12}
+ .driver-bottom-nav button{border:0;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border-radius:10px;font-weight:800}
+ .driver-bottom-nav button span{font-size:19px;line-height:1.1}
+ .driver-bottom-nav button small{font-size:10px}
+ .driver-bottom-nav button.active{background:#e8f5f2;color:#0f766e}
+}
+@media(max-width:360px){.driver-daily-title{font-size:18px}.driver-work-date-controls label{width:100%}.driver-one-actions{grid-template-columns:1fr 1fr}.driver-one-actions .btn{font-size:11px}}
+
+/* V7.5.1 - driver screen compact layout requested */
+.driver-work-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.driver-work-head-row .driver-daily-title{margin:0;white-space:nowrap}
+.driver-work-head-row .driver-work-date-controls{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:nowrap;margin:0;min-width:0}
+.driver-work-date-controls input{width:132px;min-width:0;max-width:132px;min-height:38px;padding:5px;border:1px solid var(--border,#cbd5e1);border-radius:9px}
+.driver-work-date-controls .btn{min-height:38px;padding:6px 9px}
+.driver-add-customer{width:100%;min-height:44px;margin-top:8px;font-weight:900}
+@media(max-width:600px){
+ .driver-work-head-row{gap:4px}
+ .driver-work-head-row .driver-daily-title{font-size:15px;white-space:normal;line-height:1.15;max-width:42%}
+ .driver-work-date-controls{gap:3px!important}
+ .driver-work-date-controls input{width:116px;max-width:116px;font-size:12px;min-height:36px}
+ .driver-work-date-controls .btn{min-height:36px;padding:5px 7px;font-size:12px}
+ .driver-kpi-row{margin-top:8px}
+}
+@media(max-width:360px){
+ .driver-work-head-row .driver-daily-title{font-size:13px;max-width:38%}
+ .driver-work-date-controls input{width:104px;max-width:104px}
+ .driver-work-date-controls .btn{padding:4px 5px}
+}
+
+/* V7.5.2: single-row driver summary and square cargo photo */
+.driver-summary-row{display:grid;grid-template-columns:minmax(118px,1.05fr) minmax(0,3fr) minmax(92px,1fr);align-items:stretch;gap:7px;width:100%;min-width:0}
+.driver-summary-row .driver-work-date-controls{display:flex;align-items:center;min-width:0;margin:0}
+.driver-summary-row .driver-work-date-controls input{width:100%;max-width:none;min-width:0;min-height:42px;font-size:12px;padding:4px}
+.driver-summary-row .driver-kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;min-width:0}
+.driver-summary-row .driver-kpi-row>div{padding:5px 2px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.driver-summary-row .driver-kpi-row b{font-size:19px}
+.driver-summary-row .driver-kpi-row small{font-size:9px;line-height:1.1}
+.driver-summary-row .driver-add-customer{width:100%;min-width:0;min-height:42px;margin:0;padding:5px 6px;font-size:12px;white-space:nowrap}
+@media(max-width:600px){
+ .driver-summary-row{grid-template-columns:minmax(94px,1fr) minmax(0,2.8fr) minmax(78px,.9fr);gap:4px}
+ .driver-summary-row .driver-kpi-row{gap:2px}
+ .driver-summary-row .driver-kpi-row b{font-size:16px}
+ .driver-summary-row .driver-kpi-row small{font-size:8px;letter-spacing:-.2px}
+ .driver-summary-row .driver-add-customer{font-size:10px;padding:4px 2px}
+ .driver-summary-row .driver-work-date-controls input{font-size:10px;min-height:38px}
+}
+@media(max-width:360px){.driver-summary-row{grid-template-columns:minmax(86px,1fr) minmax(0,2.7fr) minmax(70px,.85fr)}.driver-summary-row .driver-kpi-row b{font-size:14px}.driver-summary-row .driver-kpi-row small{font-size:7px}.driver-summary-row .driver-add-customer{font-size:9px}}
+
+/* V7.5.3: cargo cards use one compact horizontal information row; photo opens on demand */
+
+/* V7.5.4: in-app cargo photo lightbox */
+
+/* V7.5.5: driver passenger card single clear action row; cargo uses two intentional rows */
+.driver-customer-one-line{display:grid!important;grid-template-columns:minmax(0,1fr) 32px 54px minmax(76px,auto) minmax(72px,auto);align-items:center;gap:5px;min-width:0}
+.driver-one-pickup{grid-column:auto!important;min-width:0;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.driver-one-pax{font-size:13px;text-align:center;white-space:nowrap}
+.driver-one-main-action{min-width:0}
+.driver-one-main-action .btn,.driver-one-main-action .driver-complete-badge{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;padding:6px 5px;font-size:11px;font-weight:900;line-height:1.15;text-align:center;white-space:normal}
+.driver-one-status{display:block;max-width:none!important;min-width:0;padding:7px 4px;font-size:10px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.driver-one-secondary{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-width:0}
+.driver-one-secondary:empty{display:none}
+.driver-one-secondary .driver-fail-btn{min-height:34px;padding:5px 8px;font-size:10px}
+.driver-one-secondary .driver-reorder-controls{margin-left:auto}
+@media(max-width:480px){
+ .driver-customer-one-line{grid-template-columns:minmax(0,1fr) 27px 46px minmax(68px,.78fr) minmax(64px,.72fr);gap:3px}
+ .driver-one-pickup{font-size:11px}
+ .driver-one-pax{font-size:11px}
+ .driver-one-main-action .btn,.driver-one-main-action .driver-complete-badge{min-height:39px;font-size:9px;padding:4px 2px}
+ .driver-one-status{font-size:8px;padding:5px 2px}
+}
+
+/* V7.5.6 - cargo trip summary arranged in two clear rows */
+@media(max-width:700px){
+}
+
+
+/* V7.6.0 - Làm mờ chi tiết theo từng chuyến đến mốc giờ chạy - 75 phút */
+.trip-group-list.trip-privacy-locked{position:relative;overflow:hidden;min-height:58px}
+.trip-group-list.trip-privacy-locked .trip{filter:blur(5px);opacity:.58;pointer-events:none;user-select:none}
+.trip-group-list.trip-privacy-locked::after{content:"🔒 Thông tin mở trước giờ chạy 75 phút";position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;background:rgba(248,250,252,.82);color:#334155;font-size:12px;font-weight:800;pointer-events:none}
+.trip-group-list .customer-boarded-dim{filter:none}
+@media(max-width:700px){.trip-group-list.trip-privacy-locked::after{font-size:11px;padding:6px}}
+/* Trạng thái Đã đón khách luôn hiện rõ trên màn hình điều hành điện thoại. */
+@media(max-width:700px){.customer-dispatcher-row .compact-status{display:block!important;visibility:visible!important;opacity:1!important}.customer-dispatcher-row .compact-status .badge.picked{display:inline-flex;white-space:nowrap;font-weight:900}}
+
+/* V7.6.4: driver cancel/change action aligned beside boarding action */
+.driver-compact-trip .driver-one-secondary{display:flex;align-items:center;gap:6px;min-width:0}
+.driver-compact-trip .driver-cancel-change-btn{white-space:normal;line-height:1.15;min-height:44px;padding:8px 10px;font-size:12px}
+.driver-compact-trip .driver-one-status{display:none!important}
+@media(max-width:600px){
+ .driver-compact-trip .driver-customer-one-line{gap:5px}
+ .driver-compact-trip .driver-cancel-change-btn{max-width:142px;font-size:11px;padding:7px 8px}
+}
+
+
+/* V7.6.5: compact driver cancel/change button stays on the same row on phones */
+.driver-compact-trip .driver-customer-one-line{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 32px 52px minmax(82px,auto) minmax(64px,auto);
+  align-items:center;gap:5px;width:100%;
+}
+.driver-compact-trip .driver-one-pickup{grid-column:auto;min-width:0;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+.driver-compact-trip .driver-one-pax{font-size:11px;white-space:nowrap}
+.driver-compact-trip .driver-call-btn{min-width:0;padding:5px 3px;font-size:10px;line-height:1.1}
+.driver-compact-trip .driver-one-main-action{min-width:0}
+.driver-compact-trip .driver-receive-btn,.driver-compact-trip .driver-complete-badge{min-width:0;white-space:normal;line-height:1.1;font-size:10px;padding:7px 5px;min-height:38px}
+.driver-compact-trip .driver-one-secondary{display:flex;align-items:center;justify-content:stretch;min-width:0}
+.driver-compact-trip .driver-cancel-change-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;max-width:none;min-width:0;min-height:38px;padding:6px 4px;font-size:11px;line-height:1.1;white-space:nowrap}
+@media(max-width:480px){
+ .driver-compact-trip .driver-customer-one-line{grid-template-columns:minmax(0,1fr) 27px 45px minmax(78px,auto) minmax(60px,auto);gap:3px}
+ .driver-compact-trip .driver-one-pickup{font-size:11px}
+ .driver-compact-trip .driver-one-pax{font-size:10px}
+ .driver-compact-trip .driver-call-btn{font-size:9px;padding:4px 1px}
+ .driver-compact-trip .driver-receive-btn,.driver-compact-trip .driver-complete-badge{font-size:9px;padding:5px 3px}
+ .driver-compact-trip .driver-cancel-change-btn{font-size:10px;padding:5px 2px}
+}
+
+
+/* V7.6.6: match compact single-row driver layout from reference screenshot */
+.driver-compact-trip{min-width:0;overflow:hidden}
+.driver-compact-trip .driver-customer-one-line{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 30px 44px minmax(76px,auto) minmax(66px,auto)!important;
+  grid-template-rows:minmax(42px,auto)!important;
+  align-items:center!important;
+  gap:4px!important;
+  width:100%;
+  min-width:0;
+}
+.driver-compact-trip .driver-one-pickup{
+  min-width:0!important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  font-size:12px;
+}
+.driver-compact-trip .driver-one-pax{min-width:0;text-align:center;white-space:nowrap;font-size:11px}
+.driver-compact-trip .driver-call-btn{min-width:0!important;width:100%;padding:4px 1px!important;font-size:10px!important;white-space:nowrap}
+.driver-compact-trip .driver-one-main-action,
+.driver-compact-trip .driver-one-secondary{min-width:0!important;width:100%;display:flex;align-items:center}
+.driver-compact-trip .driver-one-main-action .btn,
+.driver-compact-trip .driver-one-main-action .driver-complete-badge,
+.driver-compact-trip .driver-one-secondary .driver-cancel-change-btn{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  min-height:40px;padding:5px 3px!important;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px!important;line-height:1.05;white-space:nowrap!important;
+}
+@media(max-width:480px){
+ .driver-compact-trip .driver-customer-one-line{
+   grid-template-columns:minmax(0,1fr) 28px 42px minmax(72px,auto) minmax(62px,auto)!important;
+   gap:3px!important;
+ }
+ .driver-compact-trip .driver-one-pickup{font-size:11px}
+ .driver-compact-trip .driver-one-pax{font-size:10px}
+ .driver-compact-trip .driver-call-btn{font-size:9px!important}
+ .driver-compact-trip .driver-one-main-action .btn,
+ .driver-compact-trip .driver-one-main-action .driver-complete-badge,
+ .driver-compact-trip .driver-one-secondary .driver-cancel-change-btn{font-size:9px!important;padding:4px 2px!important}
+}
+@media(max-width:360px){
+ .driver-compact-trip .driver-customer-one-line{
+   grid-template-columns:minmax(0,1fr) 25px 38px minmax(66px,auto) minmax(56px,auto)!important;
+   gap:2px!important;
+ }
+ .driver-compact-trip .driver-one-main-action .btn,
+ .driver-compact-trip .driver-one-main-action .driver-complete-badge,
+ .driver-compact-trip .driver-one-secondary .driver-cancel-change-btn{font-size:8px!important}
+}
+
+
+/* V7.6.7: Huy/Doi is a direct grid item, aligned on the same row as pickup, pax, call and boarding. */
+.driver-compact-trip .driver-customer-one-line{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 30px 44px minmax(76px,auto) minmax(66px,auto)!important;
+  grid-template-rows:minmax(42px,auto)!important;
+  align-items:center!important;
+  gap:4px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.driver-compact-trip .driver-customer-one-line > .driver-cancel-change-btn{
+  grid-column:auto!important;
+  grid-row:1!important;
+  align-self:center!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:5px 3px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+  font-size:10px!important;
+  line-height:1.05!important;
+}
+@media(max-width:480px){
+  .driver-compact-trip .driver-customer-one-line{grid-template-columns:minmax(0,1fr) 28px 42px minmax(72px,auto) minmax(62px,auto)!important;gap:3px!important}
+  .driver-compact-trip .driver-customer-one-line > .driver-cancel-change-btn{font-size:9px!important;padding:4px 2px!important}
+}
+@media(max-width:360px){
+  .driver-compact-trip .driver-customer-one-line{grid-template-columns:minmax(0,1fr) 25px 38px minmax(66px,auto) minmax(56px,auto)!important;gap:2px!important}
+  .driver-compact-trip .driver-customer-one-line > .driver-cancel-change-btn{font-size:8px!important}
+}
+
+/* V7.6.8: force Huy/Doi into the final grid column beside the boarding button. */
+.driver-compact-trip .driver-customer-one-line{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 34px 52px minmax(88px,auto) minmax(82px,auto)!important;
+  grid-template-areas:"pickup pax call board cancel"!important;
+  grid-auto-flow:row!important;
+  align-items:center!important;
+  gap:4px!important;
+  min-width:0!important;
+}
+.driver-compact-trip .driver-customer-one-line > .driver-one-pickup{grid-area:pickup!important;grid-column:auto!important;grid-row:auto!important;}
+.driver-compact-trip .driver-customer-one-line > .driver-one-pax{grid-area:pax!important;grid-column:auto!important;grid-row:auto!important;}
+.driver-compact-trip .driver-customer-one-line > .driver-call-btn{grid-area:call!important;grid-column:auto!important;grid-row:auto!important;}
+.driver-compact-trip .driver-customer-one-line > .driver-one-main-action{grid-area:board!important;grid-column:auto!important;grid-row:auto!important;}
+.driver-compact-trip .driver-customer-one-line > .driver-cancel-change-btn{grid-area:cancel!important;grid-column:auto!important;grid-row:auto!important;position:static!important;}
+@media(max-width:480px){
+ .driver-compact-trip .driver-customer-one-line{grid-template-columns:minmax(0,1fr) 30px 44px minmax(78px,auto) minmax(70px,auto)!important;gap:3px!important;}
+ .driver-compact-trip .driver-customer-one-line > .driver-cancel-change-btn{font-size:9px!important;padding:4px 2px!important;}
+}
+@media(max-width:360px){
+ .driver-compact-trip .driver-customer-one-line{grid-template-columns:minmax(0,1fr) 25px 38px minmax(68px,auto) minmax(60px,auto)!important;gap:2px!important;}
+ .driver-compact-trip .driver-customer-one-line > .driver-cancel-change-btn{font-size:8px!important;}
+}
+
+
+/* V7.6.9: điểm đón dễ đọc hơn nhưng vẫn giữ nguyên hàng thao tác trên tài xế. */
+.driver-compact-trip .driver-one-pickup{font-size:14px!important;line-height:1.12!important;min-width:0;overflow-wrap:anywhere}
+.driver-compact-trip .driver-one-pickup b{font-weight:800!important}
+@media(max-width:480px){.driver-compact-trip .driver-one-pickup{font-size:12px!important;line-height:1.12!important}}
+
+
+/* V7.7.0: tăng cỡ chữ điểm đón tương đương chữ nút nhận chuyến, giữ nguyên bố cục một hàng. */
+.driver-compact-trip .driver-one-pickup{font-size:16px!important;font-weight:800!important;line-height:1.12!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@media(max-width:700px){.driver-compact-trip .driver-one-pickup{font-size:14px!important;line-height:1.12!important;}}
+
+
+/* V7.7.1 CARGO MOBILE UX: rõ ràng, chạm dễ, giữ nguyên nghiệp vụ và dữ liệu. */
+@media(max-width:900px){
+}
+@media(max-width:600px){
+}
+
+
+/* V7.7.2 — Cargo module refreshed for driver-first mobile use */
+@media(max-width:650px){
+}
+
+/* V7.7.3 - cargo quick entry: compact, readable, mobile-first */
+
+/* V7.8.0 compact delivery order entry, inspired by mobile reference */
+.delivery-mobile-page{max-width:760px;margin:0 auto;padding:10px;background:#f7f9fc;border-radius:16px;color:#111827}.delivery-mobile-head{display:flex;align-items:center;gap:10px;padding:5px 2px 15px}.delivery-back{border:0;background:transparent;font-size:30px;color:#334155;padding:0 4px}.delivery-box-icon{font-size:28px}.delivery-mobile-head h2{font-size:20px;margin:0 0 3px}.delivery-mobile-head p{margin:0;font-size:12px;color:#64748b}.delivery-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px;font-size:14px}.delivery-draft-card{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:8px;margin:9px 0;box-shadow:0 1px 3px #0f172a0a}.delivery-draft-top{display:grid;grid-template-columns:30px 1fr 38px;gap:8px;align-items:center}.delivery-number{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#eef2ff;font-weight:800;color:#1e293b}.delivery-item-field,.delivery-location{display:block;min-width:0;border:1px solid #e5eaf1;border-radius:9px;padding:5px 8px}.delivery-draft-card small{display:block;font-size:10px;color:#64748b;line-height:1.3}.delivery-draft-card input{font:600 13px Arial,sans-serif;color:#0f172a;border:0;outline:0;background:transparent;width:100%;min-width:0;padding:4px 0 1px}.delivery-delete{border:0;border-radius:9px;background:#ffe7eb;color:#e11d48;font-size:20px;height:38px}.delivery-route-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.delivery-location.sender{background:#edfcf5;border-color:#d5f5e6}.delivery-location.receiver{background:#fff1f2;border-color:#ffe0e5}.delivery-phone-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.delivery-phone-row label{font-size:10px;color:#64748b;border:1px solid #e5eaf1;border-radius:8px;padding:4px 7px}.delivery-bottom-row{display:flex;gap:5px;align-items:end;margin-top:7px;flex-wrap:wrap}.delivery-bottom-row>label{flex:1 1 90px;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:4px 6px;font-size:11px;font-weight:700}.delivery-bottom-row input{font-size:13px}.delivery-bottom-row .delivery-cod-check{flex:0 0 72px;display:flex;align-items:center;justify-content:space-between;gap:4px}.delivery-bottom-row .delivery-cod-check input{width:17px;height:17px;accent-color:#0f766e}.delivery-bottom-row .delivery-cod-amount{flex-basis:120px}.delivery-save-all{position:sticky;bottom:8px;width:100%;margin:7px 0;padding:15px 10px;border:0;border-radius:12px;background:#007f79;color:#fff;font-weight:800;font-size:16px;box-shadow:0 5px 16px #0f766e30}.delivery-save-all small{display:block;color:#d9fffa;font-size:11px;font-weight:500;margin-top:4px}.delivery-manage-catalog{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.delivery-save-all:disabled{opacity:.65}
+@media(max-width:600px){.delivery-mobile-page{padding:8px;border-radius:0}.delivery-draft-card{padding:7px}.delivery-bottom-row{gap:4px}.delivery-bottom-row>label{flex-basis:70px;padding:4px}.delivery-section-title{font-size:13px}.delivery-section-title .btn{padding:9px;font-size:12px}.delivery-mobile-head h2{font-size:19px}}
+
+/* V7.8.1 — Mobile Hàng hóa dashboard inspired by user's reference */
+.cargo-mobile-page{max-width:780px;margin:0 auto;padding:10px 8px 80px;background:#f7f9fc;color:#10213b;border-radius:16px}
+.cargo-mobile-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 12px}.cargo-mobile-head h2{font-size:20px;margin:0 0 3px}.cargo-mobile-head p{font-size:12px;color:#64748b;margin:0}.cargo-create-btn{background:#00857f;color:#fff;border:0;border-radius:8px;padding:10px 12px;font-weight:800;white-space:nowrap}
+.cargo-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.cargo-stat{min-width:0;border:1px solid #e2e8f0;border-radius:12px;padding:9px 5px;text-align:center;background:white}.cargo-stat b{display:block;font-size:22px;line-height:1.1}.cargo-stat small{font-size:10px}.cargo-stat.blue{background:#eff6ff;color:#1760c4}.cargo-stat.green{background:#ecfdf5;color:#059669}.cargo-stat.orange{background:#fff7ed;color:#ea580c}.cargo-stat.red{background:#fff1f2;color:#e11d48}
+.cargo-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}.cargo-filters input,.cargo-filters select,.cargo-search{min-width:0;width:100%;border:1px solid #dbe3ee;border-radius:9px;background:#fff;padding:10px;font-size:12px;color:#172554;box-sizing:border-box}.cargo-search{margin-bottom:7px}.cargo-mobile-list{display:flex;flex-direction:column;gap:6px}.cargo-mobile-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:5px;padding:5px;border:2px solid #0875ff;border-radius:11px;background:#fff;box-shadow:0 1px 3px #0f172a0b;min-width:0}.cargo-card-top{grid-column:1;display:grid;grid-template-columns:auto minmax(0,1fr) 43px auto;gap:4px;align-items:center}.cargo-time{font-size:10px;color:#f97316;border:1px solid #fdba74;border-radius:6px;padding:3px 4px;white-space:nowrap}.cargo-status{font-size:10px;color:#047857;background:#d1fae5;border-radius:7px;padding:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cargo-qty,.cargo-paid{font-size:9px;text-align:center;background:#f8fafc;border:1px solid #d1d5db;border-radius:5px;padding:3px 2px;white-space:nowrap}.cargo-qty b{font-size:13px}.cargo-card-main{grid-column:1;display:grid;grid-template-columns:minmax(0,1fr) 95px;gap:5px;min-width:0}.cargo-route-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-width:0}.cargo-route-mini>div{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr) 20px;align-items:center;gap:2px;border:1px solid #e5e7eb;border-radius:6px;padding:4px 3px;min-width:0;background:#f0fdf4}.cargo-route-mini>div+div{background:#fff1f2}.cargo-route-mini small{font-size:8px;color:#64748b}.cargo-route-mini b{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cargo-route-mini a{background:#007f79;color:white;border-radius:5px;text-decoration:none;text-align:center;padding:5px 0;font-size:12px}.cargo-money-mini{display:grid;grid-template-columns:1fr 1fr;gap:3px}.cargo-money-mini span{font-size:8px;text-align:center;border:1px solid #d1d5db;border-radius:5px;padding:3px 1px;background:#f0fdf4;overflow:hidden}.cargo-money-mini span+span{background:#fff1f2}.cargo-money-mini b{font-size:9px;white-space:nowrap}.cargo-money-mini .cargo-item-name{grid-column:1/-1;background:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cargo-delete-btn{grid-column:2;grid-row:1/3;align-self:stretch;border:0;border-radius:7px;background:#fff1f2;color:#e11d48;font-size:18px}.cargo-bottom-nav{display:none}
+@media(max-width:600px){.cargo-mobile-page{padding:8px 6px 76px;border-radius:0;margin:-6px}.cargo-stat-grid{gap:5px}.cargo-stat{padding:8px 2px}.cargo-stat b{font-size:20px}.cargo-stat small{font-size:9px}.cargo-mobile-card{grid-template-columns:minmax(0,1fr) 28px;padding:4px;gap:4px}.cargo-card-top{grid-template-columns:auto minmax(0,1fr) 38px auto;gap:3px}.cargo-status{font-size:9px;padding:4px 3px}.cargo-card-main{grid-template-columns:minmax(0,1fr) 88px;gap:3px}.cargo-route-mini{gap:3px}.cargo-route-mini>div{grid-template-columns:10px minmax(0,1fr) 18px;padding:3px 2px}.cargo-route-mini b{font-size:8px}.cargo-money-mini b{font-size:8px}.cargo-bottom-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px max(6px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e7eb;box-shadow:0 -2px 10px #0f172a0b}.cargo-bottom-nav button{border:0;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:8px}.cargo-bottom-nav button span{font-size:19px}.cargo-bottom-nav button small{font-size:9px}.cargo-bottom-nav button.active{background:#e6f7f1;color:#087f72;font-weight:800}}
+
+/* V7.8.2 — balanced cargo cards, trip label and mandatory per-order photo */
+.delivery-mobile-page{max-width:900px!important;width:100%;box-sizing:border-box}
+.delivery-draft-card{display:flex;flex-direction:column;gap:7px;padding:10px!important;min-width:0}
+.delivery-draft-top{grid-template-columns:32px minmax(0,1fr) 38px!important}
+.delivery-trip-row label{display:block;border:1px solid #dbe4ee;border-radius:9px;padding:6px 9px;background:#f8fafc;font-size:12px;color:#334155}
+.delivery-trip-row input{display:block;width:100%;box-sizing:border-box;font-size:13px!important;padding:6px 0!important}
+.delivery-photo-row{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:8px;align-items:center}
+.delivery-photo-label{display:block;border:1px dashed #0f9488;border-radius:10px;padding:9px;background:#f0fdfa;font-size:12px;color:#134e4a;min-width:0}
+.delivery-photo-label input{display:block;margin-top:7px;font-size:12px!important;max-width:100%}
+.delivery-photo-label small{margin-top:5px}.photo-required{display:inline-block;color:#b91c1c;background:#fee2e2;border-radius:5px;padding:2px 5px;font-size:9px}
+.do-photo-preview{width:100px;height:78px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1}.do-photo-preview[hidden]{display:none}
+.cargo-card-main{grid-template-columns:minmax(0,1fr) 96px!important;align-items:stretch}
+.cargo-route-mini>div{min-width:0;overflow:hidden}.cargo-route-mini b{overflow-wrap:anywhere;white-space:normal!important}
+.cargo-money-mini{min-width:0}.cargo-order-photo{width:100%;max-height:145px;object-fit:cover;border-radius:7px;border:1px solid #cbd5e1;margin-top:5px;grid-column:1/-1}
+.delivery-order-row .cargo-status{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){.delivery-mobile-page{padding:7px!important}.delivery-route-row,.delivery-phone-row{grid-template-columns:minmax(0,1fr)!important}.delivery-bottom-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.delivery-bottom-row label{min-width:0}.delivery-photo-row{grid-template-columns:minmax(0,1fr) 86px}.do-photo-preview{width:86px;height:72px}.cargo-mobile-card{grid-template-columns:minmax(0,1fr) 28px}.cargo-card-top{grid-template-columns:auto minmax(0,1fr) 42px auto!important}.cargo-card-main{grid-template-columns:minmax(0,1fr) 88px!important}.cargo-route-mini{grid-template-columns:repeat(2,minmax(0,1fr))}.cargo-money-mini span{overflow-wrap:anywhere}.cargo-order-photo{max-height:180px}}
+
+
+/* V7.8.3 — Hàng hóa căn chỉnh sát mẫu điện thoại */
+.cargo-mobile-page{width:100%;max-width:560px!important;box-sizing:border-box;margin:0 auto;padding:8px 7px 82px;background:#f7f9fc}
+.cargo-mobile-head{padding:4px 3px 10px;gap:8px}
+.cargo-mobile-head h2{font-size:20px;line-height:1.2}
+.cargo-mobile-head p{font-size:12px;line-height:1.25}
+.cargo-create-btn{white-space:nowrap;min-height:34px;padding:8px 12px}
+.cargo-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.cargo-stat{min-width:0;padding:8px 3px;border-radius:11px}
+.cargo-stat b{font-size:20px;line-height:1.1}
+.cargo-stat small{font-size:9px;white-space:normal;line-height:1.15}
+.cargo-filters{grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+.cargo-filters input,.cargo-filters select,.cargo-search{box-sizing:border-box;min-height:35px;font-size:12px;padding:7px 9px}
+.cargo-mobile-list{display:flex;flex-direction:column;gap:5px}
+.cargo-mobile-card{grid-template-columns:minmax(0,1fr) 22px;gap:3px;padding:4px;border:2px solid #0875ff;border-radius:11px;box-shadow:none}
+.cargo-card-top{grid-template-columns:auto minmax(0,1fr) 39px auto;gap:3px;min-width:0}
+.cargo-time{font-size:10px;padding:3px 4px}
+.cargo-status{font-size:9px;padding:4px 3px;min-width:0}
+.cargo-qty,.cargo-paid{font-size:8px;padding:3px 2px;line-height:1.1;white-space:normal}
+.cargo-card-main{grid-template-columns:minmax(0,1fr) 88px 76px;gap:4px;align-items:stretch}
+.cargo-route-mini{grid-template-columns:1fr 1fr;gap:3px}
+.cargo-route-mini>div{grid-template-columns:11px minmax(0,1fr) 18px;gap:2px;padding:4px 2px;min-width:0}
+.cargo-route-mini small{font-size:7px;line-height:1.1}
+.cargo-route-mini b{font-size:9px;white-space:normal;overflow-wrap:anywhere;line-height:1.1}
+.cargo-route-mini a{font-size:11px;padding:5px 0}
+.cargo-money-mini{grid-template-columns:1fr 1fr;gap:3px;align-content:stretch}
+.cargo-money-mini span{font-size:7px;padding:3px 1px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
+.cargo-money-mini b{font-size:8px;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.cargo-money-mini .cargo-item-name{grid-column:1/-1;white-space:normal;line-height:1.15}
+.cargo-order-photo{grid-column:auto!important;width:100%;height:100%;min-height:52px;max-height:76px;object-fit:cover;align-self:stretch;margin:0;border-radius:6px}
+.cargo-delete-btn{grid-column:2;grid-row:1/3;align-self:stretch;font-size:15px;padding:0 2px}
+.cargo-bottom-nav{display:none}
+@media(max-width:600px){
+ .cargo-mobile-page{width:auto;max-width:none!important;margin:-6px;padding:8px 6px 78px;border-radius:0}
+ .cargo-stat-grid{gap:5px}
+ .cargo-stat{padding:8px 2px}
+ .cargo-card-main{grid-template-columns:minmax(0,1fr) 78px 66px;gap:3px}
+ .cargo-card-top{grid-template-columns:auto minmax(0,1fr) 36px auto;gap:2px}
+ .cargo-route-mini>div{grid-template-columns:10px minmax(0,1fr) 17px;padding:4px 2px}
+ .cargo-route-mini b{font-size:8px}
+ .cargo-order-photo{min-height:48px;max-height:68px}
+}
+@media(max-width:360px){
+ .cargo-card-main{grid-template-columns:minmax(0,1fr) 68px 54px;gap:2px}
+ .cargo-card-top{grid-template-columns:auto minmax(0,1fr) 32px auto}
+ .cargo-time{font-size:9px;padding:2px}
+ .cargo-status{font-size:8px}
+ .cargo-order-photo{min-height:44px}
+}
+
+/* V7.8.4: balanced cargo cards, compact trip picker, photo aligned with money */
+.cargo-mobile-page{max-width:720px!important}
+.cargo-mobile-card{grid-template-columns:minmax(0,1fr) 24px;gap:5px;padding:6px;align-items:stretch}
+.cargo-card-top{grid-template-columns:auto minmax(100px,1fr) 48px auto;gap:5px}
+.cargo-status{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.cargo-card-main{grid-template-columns:minmax(0,1fr) 190px;gap:6px;align-items:stretch}
+.cargo-route-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cargo-route-mini>div{grid-template-columns:13px minmax(0,1fr) 24px;align-content:center;min-height:52px;padding:5px;gap:3px}
+.cargo-route-mini b{white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.cargo-route-mini .cargo-phone{grid-column:2/4;font-size:9px;overflow-wrap:anywhere}
+.cargo-money-mini{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.cargo-money-mini .cargo-item-name{grid-column:1/-1;white-space:normal;overflow-wrap:anywhere}
+.cargo-money-mini .cargo-photo-slot{grid-column:1/-1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:42px;background:#fff;border:1px solid #d1d5db;border-radius:5px;font-size:9px;color:#64748b;overflow:hidden}
+.cargo-order-photo{width:100%;height:70px;max-height:70px;object-fit:cover;margin:0!important;border:0!important;border-radius:4px}
+.delivery-trip-row{margin-top:5px}.delivery-trip-compact{display:grid;grid-template-columns:1fr;gap:3px}.delivery-trip-compact select,.delivery-trip-compact input{width:100%;min-width:0;box-sizing:border-box}
+.do-trip-custom[hidden]{display:none!important}
+.delivery-route-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.delivery-location input{min-width:0;width:100%;box-sizing:border-box}
+@media(max-width:600px){.cargo-mobile-page{max-width:none!important}.cargo-mobile-card{grid-template-columns:minmax(0,1fr) 23px}.cargo-card-top{grid-template-columns:auto minmax(0,1fr) 40px auto;gap:3px}.cargo-card-main{grid-template-columns:minmax(0,1fr) 116px;gap:4px}.cargo-route-mini{grid-template-columns:1fr;gap:3px}.cargo-route-mini>div{min-height:36px;grid-template-columns:12px minmax(0,1fr) 21px}.cargo-route-mini .cargo-phone{grid-column:2/4}.cargo-money-mini{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.cargo-order-photo{height:62px;max-height:62px}.cargo-money-mini span{font-size:9px}.delivery-trip-row{margin-top:4px}.delivery-trip-compact select,.delivery-trip-compact input{font-size:13px;padding:8px}}
+
+/* V7.8.5 — route on first row, quantity/fare/COD/docs/actions aligned on second row */
+.cargo-mobile-card.delivery-order-row{display:flex;flex-direction:column;gap:5px;padding:6px;min-width:0}
+.delivery-order-row .cargo-card-top{display:grid;grid-template-columns:auto minmax(0,1fr) 26px;gap:5px;align-items:center}
+.delivery-order-row .cargo-delete-btn{grid-column:auto;grid-row:auto;width:26px;min-height:25px;align-self:center}
+.delivery-order-row .cargo-route-full{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.delivery-order-row .cargo-route-full>div{min-height:45px;grid-template-columns:12px minmax(0,1fr) 24px;align-content:center;gap:3px;padding:5px}
+.delivery-order-row .cargo-route-full b{white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.2}
+.delivery-order-row .cargo-route-full .cargo-phone{grid-column:2/-1;overflow-wrap:anywhere;font-size:9px}
+.cargo-action-row{display:grid;grid-template-columns:42px minmax(60px,.85fr) minmax(65px,.9fr) minmax(65px,1fr) minmax(66px,.85fr) minmax(62px,.8fr) 58px;gap:4px;align-items:stretch;min-width:0}
+.cargo-action-row>span,.cargo-action-row>button{box-sizing:border-box;min-width:0;min-height:35px;border:1px solid #d1d9e4;border-radius:6px;text-align:center;padding:4px 3px;font-size:9px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.cargo-action-row b{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.cargo-action-row .cargo-doc-mini{background:#f8fafc;white-space:normal;overflow-wrap:anywhere}
+.cargo-action-row .cargo-qty{white-space:normal}
+.cargo-action-btn{font-weight:800;cursor:pointer;white-space:normal!important;line-height:1.15}
+.cargo-action-btn.paid{background:#dcfce7;color:#047857;border-color:#86efac}
+.cargo-action-btn.office{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+.cargo-action-row .cargo-photo-slot{padding:2px;background:#f8fafc}
+.cargo-action-row .cargo-order-photo{display:block;width:100%;height:100%;min-height:31px;max-height:46px;object-fit:cover;border-radius:4px}
+@media(max-width:600px){.cargo-action-row{grid-template-columns:36px minmax(48px,.8fr) minmax(55px,.9fr) minmax(55px,1fr) minmax(54px,.9fr) minmax(52px,.85fr) 48px;gap:3px}.cargo-action-row>span,.cargo-action-row>button{font-size:8px;padding:3px 2px;min-height:34px}.cargo-action-row b{font-size:9px}.delivery-order-row .cargo-route-full>div{min-height:42px}.delivery-order-row .cargo-route-full b{font-size:10px}}
+
+/* V7.8.6 cargo action and reporting refinement */
+.cargo-mobile-card.delivery-order-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 76px;grid-template-rows:auto auto auto;gap:5px;padding:6px;margin-bottom:7px;align-items:stretch}
+.delivery-order-row .cargo-card-top{grid-column:1;grid-row:1;grid-template-columns:auto minmax(0,1fr);padding-right:0;min-width:0}
+.delivery-order-row .cargo-status{white-space:normal;overflow-wrap:anywhere}
+.delivery-order-row .cargo-delete-btn{position:absolute;right:4px;top:4px;width:22px;height:22px;z-index:2;grid-column:auto;grid-row:auto}
+.delivery-order-row .cargo-route-full{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}
+.delivery-order-row .cargo-route-full>div{display:grid;grid-template-columns:minmax(0,1fr) 24px;grid-template-rows:auto auto;min-width:0;min-height:42px;padding:4px;align-items:center;column-gap:3px}
+.delivery-order-row .cargo-route-full>div small:first-child{grid-column:1/-1;font-size:8px}
+.delivery-order-row .cargo-route-full b{grid-column:1;grid-row:2;font-size:10px;white-space:normal;overflow-wrap:anywhere}
+.delivery-order-row .cargo-route-full a{grid-column:2;grid-row:2;align-self:center}
+.delivery-order-row .cargo-route-full .cargo-phone{grid-column:1/-1;font-size:8px;overflow-wrap:anywhere}
+.delivery-order-row .cargo-action-row{grid-column:1;grid-row:3;display:grid;grid-template-columns:38px minmax(54px,.8fr) minmax(60px,.9fr) minmax(65px,1fr) minmax(66px,.9fr) minmax(62px,.85fr);gap:3px;align-items:stretch;min-width:0}
+.delivery-order-row .cargo-action-row>span,.delivery-order-row .cargo-action-row>button{min-width:0;min-height:34px;padding:3px 2px;font-size:9px;white-space:normal;overflow-wrap:anywhere}
+.delivery-order-row .cargo-action-row .cargo-doc-mini{grid-column:auto}
+.delivery-order-row .cargo-photo-slot{grid-column:2;grid-row:1/4;align-self:stretch;min-height:105px;height:100%;display:flex;align-items:center;justify-content:center;border:1px solid #d1d9e4;border-radius:7px;overflow:hidden;background:#f8fafc;color:#64748b;font-size:9px;text-align:center;word-break:break-word}
+.delivery-order-row .cargo-order-photo{width:100%;height:100%;min-height:105px;max-height:none;object-fit:cover;border-radius:5px}
+.cargo-stat-grid-three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.cargo-stat-grid-three .cargo-stat b{font-size:clamp(12px,2.5vw,20px);overflow-wrap:anywhere}
+.cargo-day-report,.cargo-trip-summaries{border:1px solid #dbe4ef;background:#fff;border-radius:10px;padding:9px;margin:7px 0}
+.cargo-day-report>div{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:11px}
+.cargo-trip-summaries h3{font-size:13px;margin:0 0 6px}
+.cargo-trip-summary{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;border-top:1px solid #e5e7eb;padding:6px 0;font-size:10px}
+.cargo-trip-summary b{flex:1 1 100%;font-size:11px}.cargo-trip-summary .trip-paid{color:#047857}.cargo-trip-summary .trip-office{color:#075985}
+@media(max-width:600px){.cargo-mobile-card.delivery-order-row{grid-template-columns:minmax(0,1fr) 66px;gap:4px;padding:5px}.delivery-order-row .cargo-action-row{grid-template-columns:30px minmax(45px,.8fr) minmax(48px,.9fr) minmax(55px,1fr) minmax(56px,.9fr) minmax(55px,.85fr);gap:2px}.delivery-order-row .cargo-action-row>span,.delivery-order-row .cargo-action-row>button{font-size:8px;min-height:32px}.delivery-order-row .cargo-photo-slot,.delivery-order-row .cargo-order-photo{min-height:100px}.cargo-stat-grid-three .cargo-stat small{font-size:9px}}
+
+/* V7.8.7 — fix status action, contact row and square zoomable photo */
+.delivery-order-row .cargo-route-mini>div,.delivery-order-row .cargo-route-contact{min-width:0;display:flex;flex-direction:column;gap:3px;}
+.delivery-order-row .cargo-route-contact>b{overflow-wrap:anywhere;white-space:normal;}
+.delivery-order-row .cargo-phone-line{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;font-size:11px;}
+.delivery-order-row .cargo-phone-line span{min-width:0;overflow-wrap:anywhere;}
+.delivery-order-row .cargo-phone-line a{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;border-radius:6px;background:#087f78;color:#fff;text-decoration:none;font-weight:700;}
+.delivery-order-row .cargo-photo-slot{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;max-height:none;min-height:72px;overflow:hidden;padding:0;margin:0;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:zoom-in;grid-column:auto;}
+.delivery-order-row .cargo-order-photo{width:100%;height:100%;max-height:none;object-fit:contain;margin:0;border:0;border-radius:7px;}
+.delivery-photo-modal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;}
+.delivery-photo-modal img{max-width:96vw;max-height:90vh;object-fit:contain;background:#fff;border-radius:8px;}
+.delivery-photo-modal>button{position:absolute;right:16px;top:16px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;color:#111;font-size:22px;cursor:pointer;}
+@media(max-width:650px){.delivery-order-row .cargo-route-mini{grid-template-columns:repeat(2,minmax(0,1fr))!important}.delivery-order-row .cargo-route-contact{padding:7px;}.delivery-order-row .cargo-phone-line{flex-wrap:wrap}.delivery-order-row .cargo-photo-slot{width:100%;aspect-ratio:1/1;min-height:58px;}}
+/* V7.8.8: compact delivery form controls and inline contact details */
+.delivery-draft-top-wide{grid-template-columns:28px minmax(125px,1.2fr) minmax(130px,1fr) 92px 34px!important;gap:6px!important}
+.delivery-trip-inline{display:block;min-width:0;border:1px solid #dbe4ee;border-radius:9px;padding:5px 7px;background:#f8fafc;font-size:10px;color:#334155}
+.delivery-trip-inline select{display:block;width:100%;min-width:0;margin-top:3px;border:0;background:transparent;color:#0f172a;font-size:12px;outline:0}
+.delivery-camera-btn{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;background:#e0f2fe;color:#075985;font-weight:800;font-size:11px;cursor:pointer;overflow:hidden;text-align:center}
+.delivery-camera-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.delivery-trip-custom-inline{width:calc(100% - 76px);margin:6px 0 0 36px;padding:7px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box}
+.delivery-phone-inline{display:flex;align-items:center;gap:5px;margin-top:3px;border-top:1px solid #dbe7e2;padding-top:3px}
+.delivery-phone-inline input{min-width:0;flex:1;width:1px;font-size:12px!important;background:transparent}
+.delivery-call-link{flex:0 0 auto;text-decoration:none;background:#087f78;color:white;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:800}
+.delivery-photo-preview-row{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);margin-top:6px;padding:4px 6px;border:1px dashed #cbd5e1;border-radius:8px;align-items:center}
+.delivery-photo-preview-row .do-photo-preview{width:68px;height:58px;object-fit:cover;border-radius:6px}
+.delivery-photo-hint{font-size:10px;color:#64748b}
+.cargo-location-phone{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
+.cargo-location-title{min-width:0;flex:1}
+.cargo-location-title>b{display:block;overflow-wrap:anywhere}
+.delivery-order-row .cargo-phone-line{flex:0 0 auto;max-width:52%;}
+.cargo-action-btn.is-selected{opacity:1!important;filter:saturate(1.15);box-shadow:inset 0 0 0 1px currentColor;font-weight:900}
+.cargo-action-btn:disabled{cursor:default}
+@media(max-width:650px){.delivery-draft-top-wide{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 76px 30px!important;gap:4px!important}.delivery-trip-inline{font-size:9px;padding:4px}.delivery-trip-inline select{font-size:10px}.delivery-camera-btn{font-size:10px}.delivery-phone-inline input{font-size:11px!important}.delivery-photo-preview-row{grid-template-columns:minmax(0,1fr) 58px!important}.delivery-photo-preview-row .do-photo-preview{width:54px;height:48px}.delivery-photo-hint{display:none}.delivery-order-row .cargo-route-contact{padding:5px!important}.delivery-order-row .cargo-location-phone{align-items:flex-start;flex-direction:column;gap:4px}.delivery-order-row .cargo-phone-line{max-width:100%;width:100%}}
+
+/* V7.8.9 — group cargo orders by trip with per-trip collection totals */
+.delivery-trip-group{border:1px solid #cbd5e1;border-radius:11px;background:#f8fafc;padding:6px;margin:8px 0 10px;min-width:0}
+.delivery-trip-group-head{position:sticky;top:0;z-index:3;background:#eaf4ff;border:1px solid #bfdbfe;border-radius:8px;padding:7px;margin-bottom:6px}
+.delivery-trip-group-title{font-size:12px;font-weight:800;color:#12345a;overflow-wrap:anywhere}
+.delivery-trip-group-totals{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:10px;margin-top:5px;color:#334155}
+.delivery-trip-group-totals .trip-paid{color:#047857}.delivery-trip-group-totals .trip-office{color:#075985}
+.delivery-trip-group-orders{display:flex;flex-direction:column;gap:5px;min-width:0}
+.delivery-trip-group-orders .delivery-order-row{margin:0}
+.delivery-trip-group[hidden]{display:none!important}
+@media(max-width:600px){.delivery-trip-group{padding:4px;margin:7px 0}.delivery-trip-group-head{padding:6px}.delivery-trip-group-totals{font-size:9px;gap:4px 8px}}
+
+/* V7.9.1 — larger sender/receiver locations, red COD amount, hide received time */
+.delivery-order-row .cargo-time{display:none!important;}
+.delivery-order-row[data-status="paid"] .cargo-status{display:none!important;}
+.delivery-order-row .cargo-location-title b{
+  display:block;font-size:15px!important;line-height:1.25;font-weight:800;
+  white-space:normal;overflow-wrap:anywhere;word-break:normal;
+}
+.delivery-order-row .cargo-location-title{min-width:0;}
+.delivery-order-row .cargo-route-contact{min-width:0;}
+.delivery-order-row .cargo-cod-mini{
+  background:#fee2e2!important;color:#b91c1c!important;
+  border:1px solid #fca5a5!important;border-radius:7px!important;
+  padding:5px 7px!important;font-weight:800!important;
+}
+.delivery-order-row .cargo-cod-mini b{color:#b91c1c!important;font-size:12px!important;}
+
+/* V7.9.3: làm nổi bật số điện thoại ở đơn gửi/nhận */
+.delivery-order-row .cargo-phone-line span{font-size:12px!important;font-weight:800!important;color:#102b49!important;letter-spacing:.15px;}
+.delivery-order-row .cargo-phone-line a{font-size:11px!important;font-weight:800!important;box-shadow:0 1px 3px #087f7833;}
+.delivery-order-row .cargo-location-title b{font-size:16px!important;font-weight:900!important;color:#071f3d!important;line-height:1.2;}
+.delivery-order-row .cargo-location-title small{font-size:10px!important;font-weight:800!important;}
+@media(max-width:650px){.delivery-order-row .cargo-phone-line span{font-size:11px!important}.delivery-order-row .cargo-location-title b{font-size:15px!important}}
+
+.cargo-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cargo-head-actions .btn{white-space:nowrap}
+
+
+/* V7.10.4 — giao diện 2 màu xanh đậm/trắng, nút Gọi lớn hơn nhưng giữ bố cục */
+:root{
+  --gh-primary:#164e8a;
+  --gh-primary-dark:#123b67;
+  --gh-surface:#ffffff;
+  --gh-border:#d5dfeb;
+  --gh-text:#14263d;
+}
+body{color:var(--gh-text);}
+.delivery-trip-group,
+.delivery-order-row{
+  background:#fff!important;
+  border-color:var(--gh-border)!important;
+}
+.delivery-trip-group-head{
+  background:#eaf2fb!important;
+  border-color:#c5d8ee!important;
+  color:var(--gh-primary-dark)!important;
+}
+.delivery-trip-group-title{color:var(--gh-primary-dark)!important}
+.delivery-order-row .cargo-route-contact{
+  background:#f7faff!important;
+  border-color:#d5dfeb!important;
+  color:var(--gh-text)!important;
+}
+.delivery-order-row .cargo-cod-mini{
+  background:#edf3fa!important;
+  color:var(--gh-primary-dark)!important;
+  border-color:#b8cde4!important;
+}
+.delivery-order-row .cargo-cod-mini b{color:var(--gh-primary-dark)!important}
+.delivery-order-row .cargo-phone-line a,
+.delivery-order-row .delivery-call-link,
+.delivery-call-link{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:40px!important;
+  padding:8px 14px!important;
+  box-sizing:border-box!important;
+  border-radius:8px!important;
+  background:var(--gh-primary)!important;
+  color:#fff!important;
+  font-size:14px!important;
+  line-height:1.1!important;
+  font-weight:900!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+  flex-shrink:0!important;
+  box-shadow:none!important;
+}
+.delivery-order-row .cargo-phone-line{
+  gap:7px!important;
+}
+.delivery-order-row .cargo-phone-line span{
+  color:var(--gh-primary-dark)!important;
+}
+@media(max-width:650px){
+  .delivery-order-row .cargo-location-phone{
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:6px!important;
+    max-width:100%!important;
+  }
+  .delivery-order-row .cargo-phone-line{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    width:100%!important;
+    max-width:100%!important;
+    gap:6px!important;
+  }
+  .delivery-order-row .cargo-phone-line span{
+    min-width:0!important;
+    flex:1 1 auto!important;
+    overflow-wrap:anywhere!important;
+    font-size:12px!important;
+  }
+  .delivery-order-row .cargo-phone-line a,
+  .delivery-order-row .delivery-call-link,
+  .delivery-call-link{
+    min-height:42px!important;
+    padding:9px 14px!important;
+    font-size:14px!important;
+  }
+}
+/* Hai màu chủ đạo cho nút thao tác thông thường; trạng thái nghiệp vụ vẫn giữ dấu hiệu riêng */
+button.btn, .btn-primary, .cargo-head-actions .btn{
+  background:var(--gh-primary);
+  border-color:var(--gh-primary);
+  color:#fff;
+}
+
+
+/* V7.10.6 — Đồng bộ bảng màu giao diện tài xế với điều hành: xanh đậm + trắng */
+:root{
+  --app-primary:#0f766e;
+  --app-primary-dark:#0f172a;
+  --app-primary-soft:#eaf3f1;
+  --app-border:#d7dde5;
+  --app-surface:#ffffff;
+  --app-page:#f4f6f8;
+  --app-text:#17202a;
+}
+/* Nền và chữ thống nhất, không đổi bố cục hoặc kích thước thành phần */
+body{background:var(--app-page);color:var(--app-text)}
+.driver-pickup-card,
+.driver-compact-trip,
+.driver-map-row,
+.driver-pickup-empty-select,
+.driver-pickup-toolbar,
+.driver-work-card,
+.driver-work-panel,
+.delivery-order-card,
+.delivery-card,
+.cargo-card{background:var(--app-surface);border-color:var(--app-border)}
+.driver-pickup-stats span,
+.driver-customer-row,
+.driver-pickup-customer{background:#f4f6f8;color:var(--app-text)}
+.driver-customer-pax,
+.driver-customer-pickup b,
+.driver-one-pickup b{color:var(--app-primary)!important}
+.driver-customer-dropoff,
+.driver-customer-dropoff-line b{color:#334155}
+.driver-call-btn,
+.driver-receive-btn,
+.driver-one-main-action .btn,
+.driver-add-customer,
+.driver-cargo-add-btn,
+.delivery-primary,
+button.primary{background:var(--app-primary)!important;color:#fff!important;border-color:var(--app-primary)!important}
+.driver-call-btn:hover,
+.driver-receive-btn:hover,
+.driver-one-main-action .btn:hover,
+.driver-add-customer:hover{background:#115e59!important}
+.driver-cancel-change-btn,
+.driver-map-btn,
+.driver-one-secondary .btn,
+button.ghost{background:var(--app-primary-soft)!important;color:var(--app-primary-dark)!important;border-color:var(--app-border)!important}
+.driver-complete-badge,
+.driver-pickup-stats .done,
+.driver-status-done{background:#e2e8f0!important;color:#0f172a!important;border-color:#cbd5e1!important}
+.driver-failed-trip{background:#f8fafc!important;border-color:#64748b!important;color:#17202a!important;box-shadow:0 0 0 1px #cbd5e1 inset}
+.driver-failed-trip .driver-customer-pickup b{color:#334155!important}
+/* Bảng màu trạng thái gọn, vẫn phân biệt trạng thái bằng chữ và viền */
+.driver-compact-trip .badge,
+.driver-pickup-card .badge{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}
+.driver-compact-trip .badge.wait,
+.driver-pickup-card .badge.wait{background:#f1f5f9;color:#334155;border-color:#94a3b8}
+.driver-compact-trip .badge.assigned,
+.driver-pickup-card .badge.assigned{background:#eaf3f1;color:#0f766e;border-color:#99c8c2}
+
+
+/* V7.10.7: chuyến sắp chạy luôn rõ nét, kể cả khi có nhiều nhóm chuyến. */
+.trip-day-group.trip-upcoming-soon{opacity:1!important;filter:none!important;transform:none;border:2px solid #087f8c;box-shadow:0 4px 16px rgba(8,127,140,.16)}
+.trip-day-group.trip-upcoming-soon .trip-group-head{background:#e8f7f7;border-bottom:2px solid #087f8c}
+.trip-day-group.trip-upcoming-soon .trip-group-name,.trip-day-group.trip-upcoming-soon .trip-group-total{color:#123b4a}
+.trip-day-group.trip-upcoming-soon .trip-time-highlight{background:#087f8c;color:#fff;border-radius:999px;padding:3px 8px}
+.trip-day-group.trip-upcoming-soon .current-trip-badge{background:#087f8c;color:#fff}
+.trip-day-group.trip-upcoming-soon .trip-group-list:not(.trip-privacy-locked) .trip{opacity:1;filter:none}
+
+/* V7.10.8 restored booking history, Excel import, fare and customer report */
+.booking-history-inline{grid-column:1/-1;margin:-5px 0 8px;padding:8px 11px;border:1px solid #dbe5ef;border-radius:10px;background:#f8fafc;font-size:12px;color:#475569;min-width:0}
+.booking-history-inline b{display:inline-block;margin-bottom:5px}
+.booking-history-duplicate{color:#b91c1c}
+.booking-history-available{color:#047857}
+.booking-history-error{color:#b91c1c}
+.booking-history-list{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:4px}
+.booking-history-item{font-size:11px;color:#64748b}
+.field-excel-import .btn{width:100%;min-height:42px}
+.field-excel-import small{display:block;margin-top:4px;font-size:11px}
+.booking-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.driver-one-fare,.customer-fare{font-size:12px;color:#047857;white-space:nowrap;font-weight:700}
+.customer-report-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;margin:16px 0}
+.customer-report-filters label{display:grid;gap:5px;font-size:12px;font-weight:700}
+.customer-report-filters input,.customer-report-filters select{min-width:0;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px}
+.customer-report-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+.customer-report-stats>div{padding:12px;border:1px solid #dbe5ef;border-radius:12px;background:#f8fafc}
+.customer-report-stats b{display:block;font-size:19px;color:#0f766e}
+.customer-report-stats small{color:#64748b}
+.customer-report-table{width:100%;border-collapse:collapse;font-size:12px}
+.customer-report-table th,.customer-report-table td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+.customer-report-table th{background:#f1f5f9;white-space:nowrap}
+@media(max-width:700px){
+ .customer-report-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .customer-report-filters button{grid-column:1/-1}
+ .customer-report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .table-wrap{overflow-x:auto}
+ .booking-row-grid{grid-template-columns:1fr 1fr}
+ .driver-one-fare{font-size:11px}
+}
+
+/* V7.10.9: booking form compact two-column alignment and concise duplicate warning */
+.booking-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end}
+.booking-history-inline{grid-column:1/-1;margin:0;padding:5px 9px;font-size:12px;min-height:24px}
+.booking-history-inline b{margin:0}
+@media(max-width:520px){.booking-row-grid{grid-template-columns:1fr 1fr!important;gap:6px}.booking-row-grid .field{min-width:0}.booking-row-grid .field input{min-width:0;width:100%}.booking-history-inline{grid-column:1/-1}}
+
+/* V7.11.0: interactive customer analytics dashboard */
+.cr-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cr-metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;width:100%;min-height:88px;padding:13px;border:1px solid #dbe5ef;border-radius:12px;background:#f8fafc;color:#0f172a;text-align:left;cursor:pointer}
+button.cr-metric:hover,.cr-ranking button:hover{border-color:#0f766e;background:#ecfdf5}
+.cr-metric b{font-size:22px;color:#0f766e;line-height:1.2}
+.cr-metric span{font-weight:700}
+.cr-metric small{font-size:11px;color:#64748b}
+.cr-static{cursor:default}
+.cr-frequency{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cr-section-title{margin:20px 0 8px;font-size:16px}
+.cr-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.cr-panel{min-width:0;padding:14px;border:1px solid #dbe5ef;border-radius:13px;background:#fff}
+.cr-panel h4{margin:0 0 5px;font-size:15px}
+.cr-panel .muted{font-size:12px;margin:0 0 10px}
+.cr-ranking{display:grid;gap:6px}
+.cr-ranking button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;text-align:left;cursor:pointer}
+.cr-ranking button span{min-width:0;overflow-wrap:anywhere}
+.cr-ranking button b{white-space:nowrap;color:#0f766e}
+.cr-status-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cr-detail{margin-top:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+.cr-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cr-detail-head h4{margin:0;font-size:16px}
+.cr-detail-head b{color:#0f766e;white-space:nowrap}
+.cr-footnote{font-size:11px;margin-top:12px}
+@media(max-width:700px){.cr-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-frequency{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-analytics-grid{grid-template-columns:1fr}.cr-detail{padding:9px}.cr-detail-head{align-items:flex-start;flex-direction:column}}
+
+/* V7.11.3 — show order date/time on the same line as its trip */
+.delivery-order-row .cargo-card-top{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;gap:5px;align-items:center;padding-right:27px;min-width:0}
+.delivery-order-row .cargo-time{display:inline-flex!important;align-items:center;font-size:10px;white-space:nowrap;line-height:1.2}
+.delivery-order-row .cargo-status{display:block!important;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important;line-height:1.2}
+@media(max-width:600px){.delivery-order-row .cargo-card-top{grid-template-columns:max-content minmax(0,1fr)!important;gap:4px;padding-right:25px}.delivery-order-row .cargo-time{font-size:9px;padding:3px 4px}.delivery-order-row .cargo-status{font-size:9px;padding:4px 3px}}
+/* V7.11.5 — make per-trip cargo counts easy to scan */
+.delivery-trip-group-totals{align-items:center;gap:6px 10px}
+.delivery-trip-group-totals .trip-count,.delivery-trip-group-totals .trip-paid,.delivery-trip-group-totals .trip-office{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.2}
+.delivery-trip-group-totals .trip-count{background:#eaf2ff;color:#174ea6}
+.delivery-trip-group-totals .trip-paid{background:#e7f7ed;color:#086b3b}
+.delivery-trip-group-totals .trip-office{background:#fff3df;color:#8a4b08}
+.delivery-trip-group-totals b{font-size:15px;font-weight:800}
+@media(max-width:600px){.delivery-trip-group-totals .trip-count,.delivery-trip-group-totals .trip-paid,.delivery-trip-group-totals .trip-office{font-size:11px;padding:4px 6px}.delivery-trip-group-totals b{font-size:14px}}
+
+/* V7.11.6 — Cargo money report by selected date */
+.cargo-report-summary{border:1px solid #b8d5ef;background:#f0f7ff;border-radius:10px;padding:8px;margin:8px 0;display:grid;gap:6px;color:#173b61}
+.cargo-report-main,.cargo-report-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cargo-report-main span,.cargo-report-status span{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700}
+.cargo-report-main span{background:#fff;border:1px solid #d5e5f5}
+.cargo-report-main b,.cargo-report-status b{font-size:12px;font-weight:900}
+.cargo-report-status .report-paid{background:#e4f7eb;color:#086b3b}
+.cargo-report-status .report-office{background:#fff0db;color:#8a4b08}
+.delivery-trip-group-totals .trip-paid,.delivery-trip-group-totals .trip-office{font-weight:700;line-height:1.5}
+@media(max-width:600px){.cargo-report-summary{padding:6px}.cargo-report-main span,.cargo-report-status span{font-size:10px;padding:5px 6px}.cargo-report-main b,.cargo-report-status b{font-size:11px}}
+
+/* V7.11.8 — delivered-only money totals and expandable delivery reports */
+.cargo-report-delivery{display:flex;flex-wrap:wrap;gap:7px}
+.cargo-report-toggle{border:1px solid #cbd8e6;border-radius:8px;padding:7px 10px;font-weight:800;background:#fff;color:#17415f;cursor:pointer}
+.cargo-report-toggle.delivered{background:#e5f8ec;color:#08713e;border-color:#a9dfbd}
+.cargo-report-toggle.undelivered{background:#fff5df;color:#875400;border-color:#f0d49a}
+.cargo-report-detail{border:1px solid #cbd8e6;border-radius:8px;background:#fff;padding:8px;max-height:300px;overflow:auto}
+.cargo-report-detail h4{margin:0 0 7px;font-size:13px}
+.cargo-report-detail-row{display:grid;gap:3px;padding:7px 2px;border-bottom:1px solid #e7edf3;font-size:12px}
+.cargo-report-detail-row:last-child{border-bottom:0}
+
+/* V7.12.5: thao tác sắp xếp khách/chuyến */
+.dispatcher-order-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.dispatcher-order-tools .btn{white-space:nowrap}
+.trip-plan-order{display:flex;gap:4px;margin-top:5px}
+.trip-plan-order .btn{min-width:30px;padding:3px 7px}
+.trip-plan-order .btn:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.dispatcher-order-tools{justify-content:flex-start}.dispatcher-order-tools .btn{font-size:11px;padding:6px}.trip-plan-order .btn{min-height:32px}}
+
+/* V7.12.6 — mobile dispatcher: show full customer details without horizontal scrolling */
+.customer-assigned-driver{font-size:12px;font-weight:700;color:#0f766e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.customer-dispatcher-row{grid-template-columns:28px minmax(125px,1.05fr) minmax(170px,1.35fr) minmax(170px,1.35fr) minmax(110px,1fr) 70px auto auto auto}
+@media(max-width:600px){
+  .customer-dispatcher-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;grid-template-rows:auto auto auto;gap:4px 7px;min-width:0;min-height:0;padding:7px 0;white-space:normal;overflow:visible;align-items:center}
+  .customer-dispatcher-row .customer-select{grid-column:1;grid-row:1/3;width:24px;min-width:24px;align-self:start;padding-top:2px}
+  .customer-dispatcher-row .customer-name{grid-column:2;grid-row:1;font-size:14px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+  .customer-dispatcher-row .customer-pax{grid-column:3;grid-row:1;font-size:12px;white-space:nowrap}
+  .customer-dispatcher-row .customer-fare{grid-column:4;grid-row:1;font-size:12px;white-space:nowrap}
+  .customer-dispatcher-row .customer-pickup{grid-column:2/-1;grid-row:2;font-size:13px;font-weight:800;line-height:1.25;white-space:normal;display:block;overflow-wrap:anywhere}
+  .customer-dispatcher-row .customer-dropoff{grid-column:2/4;grid-row:3;font-size:11px;line-height:1.2;white-space:normal;display:block;overflow-wrap:anywhere}
+  .customer-dispatcher-row .customer-assigned-driver{grid-column:4;grid-row:3;font-size:10px;max-width:100px;white-space:normal;overflow-wrap:anywhere;text-align:right}
+  .customer-dispatcher-row .compact-status{grid-column:2;grid-row:4;display:block;white-space:normal}
+  .customer-dispatcher-row .compact-actions{grid-column:2/-1;grid-row:5;display:flex;justify-content:flex-start;gap:4px;flex-wrap:wrap;white-space:normal}
+  .customer-dispatcher-row .compact-actions .compact-btn{min-height:32px;padding:5px 7px;font-size:10px}
+  .booking-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}
+  .booking-row-grid .field:last-child{grid-column:auto!important}
+  .booking-row-grid .field{min-width:0}
+  .booking-row-grid .field input{width:100%;min-width:0}
+}
+@media(max-width:360px){
+  .customer-dispatcher-row{grid-template-columns:20px minmax(0,1fr) auto auto;gap:4px}
+  .customer-dispatcher-row .customer-select{width:20px;min-width:20px}
+  .customer-dispatcher-row .customer-pax,.customer-dispatcher-row .customer-fare{font-size:10px}
+  .customer-dispatcher-row .customer-assigned-driver{max-width:76px;font-size:9px}
+  .booking-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+
+/* V7.12.7 — dispatcher phone customer cards in two compact rows */
+@media(max-width:600px){
+  .customer-dispatcher-row{
+    display:grid;
+    grid-template-columns:20px minmax(64px,.85fr) minmax(75px,1.25fr) auto auto;
+    grid-template-rows:auto auto;
+    gap:6px 5px;
+    align-items:center;
+    padding:7px 0;
+    min-width:0;
+  }
+  .customer-dispatcher-row .customer-select{grid-column:1;grid-row:1;justify-self:start;width:20px;min-width:20px}
+  .customer-dispatcher-row .customer-name{grid-column:2;grid-row:1;padding:0;font-size:13px;line-height:1.2;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .customer-dispatcher-row .customer-pickup{grid-column:3;grid-row:1;padding:0;font-size:12px;font-weight:800;line-height:1.2;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .customer-dispatcher-row .customer-pax{grid-column:4;grid-row:1;font-size:11px;white-space:nowrap}
+  .customer-dispatcher-row .customer-sort-actions{grid-column:5;grid-row:1;display:flex;gap:2px}
+  .customer-dispatcher-row .customer-sort-actions .compact-btn{min-width:27px;min-height:29px;padding:2px 5px}
+  .customer-dispatcher-row .customer-dropoff,
+  .customer-dispatcher-row .customer-fare,
+  .customer-dispatcher-row .compact-status{display:none!important}
+  .customer-dispatcher-row .compact-actions{grid-column:2/5;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+  .customer-dispatcher-row .customer-assigned-driver{grid-column:5;grid-row:2;max-width:90px;font-size:10px;white-space:normal;overflow-wrap:anywhere;text-align:right}
+  .customer-dispatcher-row .compact-actions .compact-btn{min-height:29px;padding:4px 6px;font-size:10px}
+}
+@media(max-width:360px){
+  .customer-dispatcher-row{grid-template-columns:18px minmax(55px,.8fr) minmax(60px,1.1fr) auto auto;gap:4px}
+  .customer-dispatcher-row .customer-name{font-size:11px}
+  .customer-dispatcher-row .customer-pickup{font-size:11px}
+  .customer-dispatcher-row .customer-assigned-driver{max-width:72px;font-size:9px}
+  .customer-dispatcher-row .compact-actions .compact-btn{padding:3px 4px;font-size:9px}
+}
+
+
+/* V7.12.8 — dispatcher layout: full single row on desktop; compact mobile actions */
+@media(min-width:601px){
+  .customer-dispatcher-row{
+    grid-template-columns:28px minmax(95px,1fr) minmax(125px,1.25fr) minmax(125px,1.25fr) minmax(90px,.9fr) 52px auto minmax(75px,.8fr) auto minmax(230px,auto);
+    gap:7px;
+    white-space:nowrap;
+  }
+  .customer-dispatcher-row .compact-actions{grid-column:auto;flex-wrap:nowrap;white-space:nowrap}
+}
+@media(max-width:600px){
+  .customer-dispatcher-row .compact-actions{
+    grid-column:2/5;
+    grid-row:2;
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:flex-start;
+    gap:3px;
+    min-width:0;
+    white-space:nowrap;
+  }
+  .customer-dispatcher-row .compact-actions .compact-btn{
+    min-width:0;
+    min-height:28px;
+    padding:3px 5px;
+    font-size:9px;
+    white-space:nowrap;
+  }
+  .customer-dispatcher-row .customer-assigned-driver{
+    grid-column:5;
+    grid-row:2;
+    max-width:84px;
+    min-width:0;
+    font-size:9px;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:right;
+  }
+}
+
+/* V7.12.9 — phone dispatcher actions share one row; desktop remains unchanged */
+@media(max-width:600px){
+  .customer-dispatcher-row .compact-actions{
+    grid-column:2/5;
+    grid-row:2;
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:5px;
+    min-width:0;
+    white-space:nowrap;
+  }
+  .customer-dispatcher-row .compact-actions .compact-btn{
+    flex:0 1 auto;
+    min-width:0;
+    min-height:31px;
+    padding:4px 7px;
+    font-size:10px;
+    border:1px solid rgba(15,23,42,.16);
+    border-radius:8px;
+    white-space:nowrap;
+  }
+  .customer-dispatcher-row .compact-actions .dispatcher-edit-btn{background:#eaf2ff;color:#174b87;border-color:#b8d0f2}
+  .customer-dispatcher-row .compact-actions .dispatcher-assign-btn{background:#e7f5f1;color:#086b5e;border-color:#a9d9ce}
+  .customer-dispatcher-row .compact-actions .dispatcher-cancel-btn{background:#fff0f0;color:#a52222;border-color:#efb6b6}
+  .customer-dispatcher-row .customer-assigned-driver{
+    grid-column:5;
+    grid-row:2;
+    max-width:88px;
+    min-width:0;
+    font-size:10px;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:right;
+  }
+}
+@media(max-width:360px){
+  .customer-dispatcher-row .compact-actions{gap:3px}
+  .customer-dispatcher-row .compact-actions .compact-btn{padding:3px 4px;font-size:9px;min-height:29px}
+  .customer-dispatcher-row .customer-assigned-driver{max-width:68px;font-size:9px}
+}
+
+
+/* V7.12.10 — phone dispatcher: separate action buttons with readable spacing */
+@media(max-width:600px){
+  .customer-dispatcher-row{
+    grid-template-columns:20px minmax(0,1fr) auto auto;
+    grid-template-rows:auto auto auto;
+    column-gap:7px;
+    row-gap:8px;
+    align-items:center;
+  }
+  .customer-dispatcher-row .customer-select{grid-column:1;grid-row:1;align-self:start}
+  .customer-dispatcher-row .customer-name{grid-column:2;grid-row:1;min-width:0}
+  .customer-dispatcher-row .customer-pickup{grid-column:2;grid-row:2;min-width:0}
+  .customer-dispatcher-row .customer-pax{grid-column:3;grid-row:1;white-space:nowrap}
+  .customer-dispatcher-row .customer-sort-actions{grid-column:4;grid-row:1;display:flex;gap:3px}
+  .customer-dispatcher-row .compact-actions{
+    grid-column:1/-1;
+    grid-row:3;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;
+    min-width:0;
+    width:100%;
+    white-space:normal;
+  }
+  .customer-dispatcher-row .compact-actions .compact-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-width:0;
+    min-height:40px;
+    padding:7px 5px;
+    font-size:12px;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+    border:1px solid;
+    border-radius:9px;
+    box-shadow:0 1px 2px rgba(15,23,42,.08);
+  }
+  .customer-dispatcher-row .compact-actions .dispatcher-edit-btn{background:#eaf2ff;color:#174b87;border-color:#b8d0f2}
+  .customer-dispatcher-row .compact-actions .dispatcher-assign-btn{background:#e7f5f1;color:#086b5e;border-color:#a9d9ce}
+  .customer-dispatcher-row .compact-actions .dispatcher-cancel-btn{background:#fff0f0;color:#a52222;border-color:#efb6b6}
+  .customer-dispatcher-row .customer-assigned-driver{
+    grid-column:1/-1;
+    grid-row:4;
+    max-width:none;
+    min-width:0;
+    font-size:12px;
+    line-height:1.25;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:left;
+    padding:4px 7px;
+    background:#f0fdfa;
+    border-radius:7px;
+  }
+}
+@media(max-width:360px){
+  .customer-dispatcher-row .compact-actions{gap:5px}
+  .customer-dispatcher-row .compact-actions .compact-btn{font-size:11px;padding:6px 3px;min-height:38px}
+}
+
+
+/* V7.12.11 — mobile dispatcher: pax in top row; actions and assigned driver share second row */
+@media(max-width:600px){
+  .customer-dispatcher-row{
+    grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) auto auto!important;
+    grid-template-rows:auto auto!important;
+    column-gap:6px!important;
+    row-gap:7px!important;
+    align-items:center;
+    min-width:0;
+  }
+  .customer-dispatcher-row .customer-select{grid-column:1!important;grid-row:1!important}
+  .customer-dispatcher-row .customer-name{grid-column:2!important;grid-row:1!important;min-width:0}
+  .customer-dispatcher-row .customer-pickup{grid-column:3!important;grid-row:1!important;min-width:0}
+  .customer-dispatcher-row .customer-pax{grid-column:4!important;grid-row:1!important;white-space:nowrap}
+  .customer-dispatcher-row .customer-sort-actions{grid-column:5!important;grid-row:1!important;display:flex;gap:3px}
+  .customer-dispatcher-row .customer-dropoff,
+  .customer-dispatcher-row .customer-fare,
+  .customer-dispatcher-row .compact-status{display:none!important}
+  .customer-dispatcher-row .compact-actions{
+    grid-column:2/5!important;
+    grid-row:2!important;
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center;
+    justify-content:flex-start;
+    gap:6px!important;
+    min-width:0;
+    width:100%;
+    white-space:nowrap;
+  }
+  .customer-dispatcher-row .compact-actions .compact-btn{
+    flex:1 1 0!important;
+    min-width:0!important;
+    min-height:35px!important;
+    padding:5px 4px!important;
+    font-size:11px!important;
+    line-height:1.1;
+    white-space:normal!important;
+    text-align:center;
+    overflow-wrap:anywhere;
+  }
+  .customer-dispatcher-row .customer-assigned-driver{
+    grid-column:5!important;
+    grid-row:2!important;
+    max-width:90px!important;
+    min-width:0;
+    font-size:10px!important;
+    line-height:1.15;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:right!important;
+    padding:3px 0;
+    background:transparent!important;
+  }
+}
+@media(max-width:360px){
+  .customer-dispatcher-row{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) auto auto!important;column-gap:4px!important}
+  .customer-dispatcher-row .compact-actions{gap:3px!important}
+  .customer-dispatcher-row .compact-actions .compact-btn{font-size:9px!important;padding:4px 2px!important;min-height:32px!important}
+  .customer-dispatcher-row .customer-assigned-driver{max-width:62px!important;font-size:8px!important}
+}
+
+
+/* V7.14.1 Supervisor mobile-only read dashboard */
+.sv-app{min-height:100vh;background:#f1f5fb;color:#10264a;padding-bottom:82px}
+.sv-header{background:linear-gradient(115deg,#073b86,#0878db);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px #082c6330}
+.sv-brand{display:flex;align-items:center;gap:7px;font-size:14px;white-space:nowrap}.sv-brand span{font-size:25px}.sv-head-title{font-size:15px;font-weight:800}.sv-user{font-size:11px;text-align:right;white-space:nowrap}.sv-user small{display:block;opacity:.8}
+.sv-main{max-width:680px;margin:0 auto;padding:16px 13px 22px}.sv-page{display:flex;flex-direction:column;gap:12px}.sv-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.sv-title-row h1{font-size:21px;margin:0 0 4px;color:#0b3677}.sv-title-row p{font-size:12px;color:#63748d;margin:0;line-height:1.4}.sv-live{font-size:10px;color:#07834a;background:#e3f8ed;border-radius:30px;padding:6px 9px;white-space:nowrap}
+.sv-date-label{font-size:12px;font-weight:750;color:#334966;margin:4px 0 -7px}.sv-date{width:100%;height:46px;border:1px solid #c9d8ed;border-radius:12px;background:#fff;padding:0 12px;color:#10264a;font-weight:700}
+.sv-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sv-summary>div{background:#fff;border:1px solid #dce7f5;border-radius:14px;padding:13px;box-shadow:0 2px 7px #193e6b0a}.sv-summary b{display:block;font-size:25px;color:#075fc1}.sv-summary small{font-size:11px;color:#687b94}
+.sv-section-title{font-size:15px;margin:5px 0 0;color:#153765;display:flex;justify-content:space-between;align-items:center}.sv-section-title span{font-size:11px;color:#6b7d95;font-weight:600}
+.sv-trip-list{display:flex;flex-direction:column;gap:9px}.sv-trip-card{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #dbe6f4;background:#fff;border-radius:14px;padding:13px 12px;min-height:76px;box-shadow:0 2px 8px #1b47710b;color:#112b50}.sv-trip-time{font-size:19px;font-weight:850;color:#0768ce;min-width:58px}.sv-trip-main{display:flex;flex-direction:column;gap:5px;flex:1}.sv-trip-main b{font-size:14px}.sv-trip-main small{font-size:11px;color:#6b7b91}.sv-trip-arrow{font-size:26px;color:#6b8db8}
+.sv-back{align-self:flex-start;border:0;background:#e4efff;color:#075db8;border-radius:9px;padding:9px 12px;font-weight:750}.sv-trip-detail-head{display:flex;justify-content:space-between;align-items:center;background:#e3efff;border-radius:14px;padding:14px;gap:10px}.sv-trip-detail-head small{font-size:11px;color:#5b7090}.sv-trip-detail-head h2{font-size:18px;margin:4px 0 0}.sv-trip-detail-head strong{background:#0874d9;color:#fff;border-radius:20px;padding:8px 10px;font-size:12px;white-space:nowrap}
+.sv-customer{background:#fff;border:1px solid #dce7f5;border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 8px #1b47710b}.sv-customer-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.sv-customer-top b{font-size:14px}.sv-customer-top strong{font-size:11px;color:#667a95;white-space:nowrap}.sv-phone{display:flex;align-items:center;gap:7px;color:#08783f;text-decoration:none;font-size:14px;font-weight:750}.sv-phone span{margin-left:auto;background:#e5f7ed;padding:5px 10px;border-radius:20px;font-size:11px}.sv-pickup{font-size:13px;color:#435875;line-height:1.4}.sv-empty{background:#fff;border:1px dashed #c6d6ea;border-radius:14px;padding:28px 14px;text-align:center;color:#6b7d95;font-size:13px}.sv-sync-note{text-align:center;font-size:10px;color:#8493a8;padding:8px 0}
+.sv-bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid #dce6f2;display:grid;grid-template-columns:repeat(3,1fr);padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #173d6b12}.sv-bottom-nav button{border:0;background:transparent;color:#72829a;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px}.sv-bottom-nav button span{font-size:21px}.sv-bottom-nav button small{font-size:10px;font-weight:700}.sv-bottom-nav button.active{color:#0768cf}.sv-info-card{background:#fff;border:1px solid #dce7f5;border-radius:14px;padding:16px;line-height:1.5}.sv-info-card p{font-size:13px;color:#526780;margin:8px 0}.sv-info-card h3{margin:8px 0 0}.sv-avatar{font-size:30px}.sv-readonly{display:inline-block;margin-top:8px;background:#e5f1ff;color:#075db8;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}.sv-logout{border:0;border-radius:12px;background:#fff0f0;color:#b42318;padding:13px;font-weight:800}
+@media(min-width:700px){.sv-main{padding-top:24px}.sv-trip-card{min-height:82px}}
+
+
+/* V7.14.4 - Supervisor unified responsive layout */
+.sv-app{min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom));}
+.sv-header{min-height:64px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
+.sv-main{width:min(100% - 32px,1040px);max-width:1040px;margin-inline:auto;padding:22px 0 30px;}
+.sv-page{width:100%;min-width:0;}
+.sv-trip-list{width:100%;min-width:0;}
+.sv-trip-card{width:100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;text-align:left;}
+.sv-customer{box-sizing:border-box;width:100%;}
+.sv-phone{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:8px 12px;border-radius:10px;background:#eaf4ff;color:#075db8;text-decoration:none;font-weight:750;}
+.sv-phone span{background:#0878db;color:#fff;border-radius:8px;padding:7px 13px;white-space:nowrap;}
+.sv-date{box-sizing:border-box;max-width:100%;}
+.sv-summary{grid-template-columns:repeat(2,minmax(0,1fr));}
+@media(min-width:760px){
+  .sv-main{padding-top:28px;}
+  .sv-title-row h1{font-size:26px;}
+  .sv-summary{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .sv-trip-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .sv-trip-card{min-height:92px;}
+}
+@media(max-width:759px){
+  .sv-header{position:sticky;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding-top:calc(10px + env(safe-area-inset-top));}
+  .sv-brand{font-size:13px;}
+  .sv-head-title{grid-column:1;grid-row:2;font-size:13px;}
+  .sv-user{grid-column:2;grid-row:1 / span 2;font-size:10px;}
+  .sv-main{width:auto;max-width:none;margin:0;padding:16px 12px 24px;}
+  .sv-title-row{align-items:center;}
+  .sv-title-row h1{font-size:20px;}
+  .sv-trip-list{display:flex;flex-direction:column;gap:10px;}
+  .sv-trip-card{min-height:76px;padding:13px 12px;}
+  .sv-customer{padding:13px;}
+  .sv-bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+}
